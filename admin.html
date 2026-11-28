@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>re-bel admin</title>
+<style>
+:root{--bg:#e6e4df;--surface:#f6f5f2;--ink:#2b1f19;--muted:#6f625a;--line:#cfcac2;--ox:#8a2b2b;--ok:#2f6b3f;--warn:#a8672f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 10px;background:#fff;border:1.5px solid var(--line);border-radius:8px}
+input[type=checkbox],input[type=radio]{width:auto}
+input[type=color]{padding:2px;height:40px;min-width:56px}
+textarea{resize:vertical;min-height:80px}
+:focus-visible{outline:3px solid #c98f5d;outline-offset:1px}
+.btn{padding:8px 14px;border:1.5px solid var(--ink);background:none;border-radius:8px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block;color:inherit}
+.btn.pri{background:var(--ox);border-color:var(--ox);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.del{border-color:#a11;color:#a11}
+.btn:disabled{opacity:.55;cursor:wait}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hin{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 20px system-ui;letter-spacing:.04em}
+.live{font-size:13px;color:var(--ok);font-weight:600}
+.sp{flex:1}
+nav{max-width:1100px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+nav button{border:0;background:none;padding:10px 12px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ox)}
+nav .n{background:var(--ox);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:4px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+h2{font-size:20px;margin-bottom:12px}
+h3{font-size:16px;margin:18px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{color:var(--muted);font-size:13px}
+label.l{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
+.hint{color:var(--muted);font-size:12px;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 120px}
+.row>.fix{flex:none}
+.chk{display:flex;gap:6px;align-items:center;font-weight:500;margin:8px 0}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#ece9e3;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#ddd;white-space:nowrap}
+.s-new{background:#f3d9a6}.s-confirmed{background:#cfe0f5}.s-shipped{background:#d9d2f0}.s-delivered{background:#cde8d2}.s-returned{background:#f0cfcf}.s-cancelled{background:#e3e3e3;color:#666}
+.yes{background:#cde8d2}.no{background:#eee;color:#888}
+.order{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px}
+.order>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.order>summary::-webkit-details-marker{display:none}
+.order .bd{padding:4px 12px 12px;border-top:1px solid var(--line)}
+.order .sum{margin-inline-start:auto;font-weight:700}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.th{width:96px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.th .im{aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#d9d6cf 0 12px,#e2dfd8 12px 24px);display:flex;align-items:center;justify-content:center;font:700 44px system-ui;color:#8d847b}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .ct{display:flex;justify-content:space-between;padding:3px}
+.th .ct button{border:0;background:none;cursor:pointer;font-size:16px;padding:0 5px}
+.pimg{width:46px;height:56px;border-radius:6px;object-fit:cover;background:#d9d6cf;display:flex;align-items:center;justify-content:center;font-weight:700;color:#8d847b;flex:none}
+.bar{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:6px}
+.bar div{flex:1;background:var(--ox);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bar div.v{background:#c9a48f}
+.cap{display:flex;gap:4px;font-size:10px;color:var(--muted)}
+.cap span{flex:1;text-align:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:50;max-width:90vw}
+.toast.err{background:#a11}
+#login{max-width:340px;margin:12vh auto;padding:0 16px}
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filters>*{flex:1 1 150px}
+.crow{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+.crow input[type=text]{flex:1}
+.swatch{width:50px;flex:none}
+.url{font-family:ui-monospace,monospace;font-size:12px;background:#fff;border:1px dashed var(--line);padding:6px 8px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="card">
+    <h2>re-bel admin</h2>
+    <label class="l" for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div id="lerr" style="color:#a11;min-height:1.4em;margin:6px 0"></div>
+    <button class="btn pri" id="lbtn" style="width:100%">Log in</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="hin">
+    <span class="logo">re-bel</span><span class="live" id="live"></span><span class="sp"></span>
+    <a class="btn sm" href="/" target="_blank" rel="noopener">View store ↗</a>
+    <button class="btn sm" data-act="logout">Log out</button>
+  </div>
+  <nav id="nav" role="tablist"></nav>
+</header>
+<main id="view"></main>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const val = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
+const num = x => (x === '' || x == null) ? '' : +x;
+const cur = () => D.settings.currency;
+const money = n => Number(n || 0).toLocaleString('en-US') + ' ' + cur();
+const fmt = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+const dur = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const DEAD = ['cancelled', 'returned'], STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled'];
+
+let D = null, tab = 'overview', E = null, lastFresh = null;
+let ordF = { status: '', q: '' }, visF = { kind: 'all', q: '' };
+let DR = {};   /* drafts for list editors */
+
+function toast(msg, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), err ? 4000 : 1800); }
+
+async function api(method, path, body) {
+  const r = await fetch('/api/admin/' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { showLogin(); throw new Error('Please log in'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+async function run(fn, ok) { try { await fn(); if (ok) toast(ok); } catch (e) { if (e.message !== 'Please log in') toast(e.message, true); } }
+
+/* ---------- login ---------- */
+function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
+async function login() {
+  $('#lerr').textContent = ''; $('#lbtn').disabled = true;
+  const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
+  const j = await r.json().catch(() => ({})); $('#lbtn').disabled = false;
+  if (!r.ok) { $('#lerr').textContent = j.error || 'Error'; return; }
+  $('#pw').value = ''; start();
+}
+$('#lbtn').onclick = login; $('#pw').onkeydown = e => { if (e.key === 'Enter') login(); };
+
+async function load() { D = await api('GET', 'data'); lastFresh = D.orders.filter(o => o.status === 'new').length; }
+async function start() {
+  try { await load(); } catch { return; }
+  $('#login').hidden = true; $('#app').hidden = false; render();
+}
+
+/* ---------- tabs ---------- */
+const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['visitors', 'Visitors'], ['collections', 'Collections'], ['pages', 'Pages'], ['design', 'Design'], ['shipping', 'Shipping'], ['coupons', 'Coupons'], ['settings', 'Settings']];
+function setTab(t) { tab = t; E = null; DR = {}; render(); window.scrollTo(0, 0); }
+function render() {
+  const fresh = D.orders.filter(o => o.status === 'new').length;
+  $('#nav').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-act="tab" data-t="${k}" aria-selected="${tab === k}">${n}${k === 'orders' && fresh ? `<span class="n">${fresh}</span>` : ''}</button>`).join('');
+  const V = { overview, orders, products, visitors, collections, pages, design, shipping, coupons, settings }[tab];
+  $('#view').innerHTML = V();
+  const after = AFTER[tab]; if (after) after();
+}
+const AFTER = {};
+
+/* ---------- overview ---------- */
+function groupBy(arr, f) { const m = {}; arr.forEach(x => { const k = f(x) || '—'; (m[k] = m[k] || []).push(x); }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length); }
+function overview() {
+  const O = D.orders, V = D.visitors, now = Date.now(), t0 = new Date().setHours(0, 0, 0, 0);
+  const alive = O.filter(o => !DEAD.includes(o.status));
+  const rev = alive.reduce((a, o) => a + o.total, 0);
+  const profit = alive.reduce((a, o) => a + o.items.reduce((s, l) => s + (l.unitPrice - (l.cost || 0)) * l.qty, 0) - (o.discount || 0), 0);
+  const live = V.filter(v => now - v.last < 3e5).length;
+  const todayV = V.filter(v => v.first >= t0).length, todayO = O.filter(o => o.created >= t0).length;
+  const days = [...Array(14)].map((_, i) => { const d0 = t0 - (13 - i) * 864e5; return { d0, o: O.filter(o => o.created >= d0 && o.created < d0 + 864e5).length, v: V.filter(v => v.first >= d0 && v.first < d0 + 864e5).length }; });
+  const mx = Math.max(1, ...days.map(d => Math.max(d.o, d.v)));
+  const src = groupBy(V, v => v.source).slice(0, 8), dev = groupBy(V, v => (v.device || '') + ' · ' + (v.os || ''));
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const leads = V.filter(v => v.leadPhone && !v.ordered).length;
+  return `<h2>Overview</h2>
+  <div class="grid g4">
+    <div class="stat"><b>${O.filter(o => o.status === 'new').length}</b><span>New orders</span></div>
+    <div class="stat"><b>${O.length}</b><span>Total orders (${todayO} today)</span></div>
+    <div class="stat"><b>${money(rev)}</b><span>Sales (excl. cancelled/returned)</span></div>
+    <div class="stat"><b>${money(profit)}</b><span>Est. profit (items − cost − discounts)</span></div>
+    <div class="stat"><b>${live}</b><span>Visitors online now</span></div>
+    <div class="stat"><b>${V.length}</b><span>Visitors total (${todayV} today)</span></div>
+    <div class="stat"><b>${pct(V.filter(v => v.ordered).length, V.length)}</b><span>Conversion (visitors who ordered)</span></div>
+    <div class="stat"><b>${leads}</b><span>Left phone but didn't order</span></div>
+  </div>
+  <h3>Last 14 days</h3>
+  <div class="card"><div class="row" style="font-size:12px"><span class="fix">■ <span style="color:var(--ox)">orders</span></span><span class="fix">■ <span style="color:#c9a48f">visitors</span></span></div>
+    <div class="bar">${days.map(d => `<div style="height:${Math.max(2, d.v / mx * 100)}%" class="v" title="${d.v} visitors"></div><div style="height:${Math.max(2, d.o / mx * 100)}%" title="${d.o} orders"></div>`).join('')}</div>
+    <div class="cap">${days.map(d => `<span style="flex:2">${new Date(d.d0).getDate()}</span>`).join('')}</div></div>
+  <div class="grid g2">
+    <div><h3>Where visitors come from</h3><div class="scroll"><table><tr><th>Source</th><th>Visitors</th><th>Orders</th><th>Conv.</th></tr>
+      ${src.map(([k, a]) => `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${a.filter(v => v.ordered).length}</td><td>${pct(a.filter(v => v.ordered).length, a.length)}</td></tr>`).join('') || '<tr><td colspan=4>No visits yet</td></tr>'}</table></div></div>
+    <div><h3>Devices</h3><div class="scroll"><table><tr><th>Device</th><th>Visitors</th><th>Orders</th></tr>
+      ${dev.map(([k, a]) => `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${a.filter(v => v.ordered).length}</td></tr>`).join('') || '<tr><td colspan=3>No visits yet</td></tr>'}</table></div></div>
+  </div>`;
+}
+
+/* ---------- orders ---------- */
+const waLink = p => 'https://wa.me/' + String(p).replace(/^\+/, '').replace(/^0/, '213');
+function orders() {
+  const q = ordF.q.trim().toLowerCase();
+  const list = D.orders.filter(o => (!ordF.status || o.status === ordF.status) && (!q || (`#${o.id} ${o.name} ${o.phone} ${o.wilayaName} ${o.commune}`).toLowerCase().includes(q)));
+  return `<div class="row"><h2 style="flex:1">Orders (${list.length})</h2><a class="btn sm fix" href="/api/admin/orders.csv">Download CSV</a></div>
+  <div class="filters"><select data-chg="ordStatus"><option value="">All statuses</option>${STATUSES.map(s => `<option ${ordF.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+  <input id="ordQ" placeholder="Search name, phone, #id, wilaya…" value="${esc(ordF.q)}"></div>
+  ${list.map(o => `<details class="order"><summary><b>#${o.id}</b><span class="tag s-${o.status}">${o.status}</span><span>${esc(o.name)}</span><span style="color:var(--muted)">${esc(o.wilayaName)}</span>${o.dup ? '<span class="tag" style="background:#f3d9a6">repeat phone &lt;24h</span>' : ''}<span class="sum">${money(o.total)}</span></summary>
+    <div class="bd"><dl class="kv">
+      <dt>Placed</dt><dd>${fmt(o.created)}</dd>
+      <dt>Customer</dt><dd>${esc(o.name)}</dd>
+      <dt>Phone</dt><dd dir="ltr" style="text-align:start"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="${esc(waLink(o.phone))}" target="_blank" rel="noopener">WhatsApp</a></dd>
+      <dt>Address</dt><dd>${esc(o.wilayaName)} — ${esc(o.commune)} (${o.delivery === 'desk' ? 'desk pickup' : 'home delivery'})</dd>
+      <dt>Items</dt><dd>${o.items.map(l => `${esc(l.name)}${l.size ? ' · ' + esc(l.size) : ''}${l.color ? ' · ' + esc(l.color) : ''} × ${l.qty} <span style="color:var(--muted)">(${money(l.unitPrice)})</span>`).join('<br>')}</dd>
+      <dt>Totals</dt><dd>Items ${money(o.subtotal)}${o.discount ? ` − discount ${money(o.discount)}${o.coupon ? ' (' + esc(o.coupon) + ')' : ''}` : ''} + shipping ${money(o.fee || 0)} = <b>${money(o.total)}</b></dd>
+      <dt>IP</dt><dd>${esc(o.ip || '')}</dd>
+    </dl>
+    <div class="row"><select data-chg="ordStatusSet" data-id="${o.id}" class="fix" style="width:auto">${STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <input id="note${o.id}" placeholder="Private note" value="${esc(o.note)}"><button class="btn sm fix" data-act="saveNote" data-id="${o.id}">Save note</button>
+      <button class="btn sm del fix" data-act="delOrder" data-id="${o.id}">Delete</button></div></div></details>`).join('') || '<div class="card">No orders yet.</div>'}`;
+}
+AFTER.orders = () => { const i = $('#ordQ'); if (i) i.oninput = () => { ordF.q = i.value; const p = i.selectionStart; render(); const n = $('#ordQ'); n.focus(); n.setSelectionRange(p, p); }; };
+
+/* ---------- visitors ---------- */
+function visitors() {
+  const q = visF.q.trim().toLowerCase(), k = visF.kind;
+  const list = D.visitors.filter(v => {
+    if (k === 'leads' && !(v.leadPhone && !v.ordered)) return false;
+    if (k === 'ordered' && !v.ordered) return false;
+    if (k === 'ads' && !/Ads|Facebook|Instagram/i.test(v.source)) return false;
+    if (k === 'live' && Date.now() - v.last > 3e5) return false;
+    return !q || (`${v.source} ${v.campaign} ${v.ip} ${v.country} ${v.os} ${v.browser} ${v.device} ${v.leadName || ''} ${v.leadPhone || ''}`).toLowerCase().includes(q);
+  });
+  const f = (a, ok) => `<span class="tag ${a ? 'yes' : 'no'}">${ok}</span>`;
+  return `<h2>Visitors (${list.length})</h2>
+  <div class="filters"><select data-chg="visKind">${[['all', 'Everyone'], ['live', 'Online now'], ['leads', 'Left phone, did not order'], ['ordered', 'Ordered'], ['ads', 'From ads / social']].map(([v, n]) => `<option value="${v}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+  <input id="visQ" placeholder="Search source, IP, device, phone…" value="${esc(visF.q)}"></div>
+  <p class="hint" style="margin-bottom:8px">Only what a normal site can see: source, device, browser, approximate country (when your host/Cloudflare sends it), IP, pages and time on site. Names/phones appear only if the visitor typed them into the order form.</p>
+  <div class="scroll"><table><tr><th>Last seen</th><th>Source</th><th>Device</th><th>Location</th><th>Activity</th><th>Time</th><th>Contact</th></tr>
+  ${list.slice(0, 400).map(v => `<tr><td>${fmt(v.last)}<div class="hint">first ${fmt(v.first)}</div></td>
+    <td>${esc(v.source)}${v.campaign ? `<div class="hint">${esc(v.campaign)}</div>` : ''}${v.ref ? `<div class="hint">${esc(v.ref.slice(0, 40))}</div>` : ''}</td>
+    <td>${esc(v.device)} · ${esc(v.os)}<div class="hint">${esc(v.browser)} ${esc(v.screen)}</div></td>
+    <td>${esc(v.country || '—')}<div class="hint">${esc(v.ip)}${v.tz ? ' · ' + esc(v.tz) : ''}</div></td>
+    <td>${f(1, v.hits + ' views')} ${f(v.cart, 'cart')} ${f(v.form, 'form')} ${f(v.ordered, 'ordered')}<div class="hint">${esc((v.pages || []).join(', '))}</div></td>
+    <td>${dur(v.seconds || 0)}</td>
+    <td>${v.leadPhone ? `${esc(v.leadName || '')}<div dir="ltr" style="text-align:start"><a href="tel:${esc(v.leadPhone)}">${esc(v.leadPhone)}</a> · <a href="${esc(waLink(v.leadPhone))}" target="_blank" rel="noopener">WA</a></div>` : '<span class="hint">—</span>'}</td></tr>`).join('') || '<tr><td colspan=7>No visitors match.</td></tr>'}</table></div>`;
+}
+AFTER.visitors = () => { const i = $('#visQ'); if (i) i.oninput = () => { visF.q = i.value; const p = i.selectionStart; render(); const n = $('#visQ'); n.focus(); n.setSelectionRange(p, p); }; };
+
+/* ---------- image helpers ---------- */
+function toDataUrl(file, max, png) {
+  return new Promise((ok, no) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      ok(png && file.type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .86));
+    };
+    img.onerror = () => no(new Error('Could not read that image'));
+    img.src = u;
+  });
+}
+async function uploadFile(file, png) { const r = await api('POST', 'upload', { data: await toDataUrl(file, png ? 800 : 1600, png) }); return r.url; }
+function pickFiles(multiple) { return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = !!multiple; i.onchange = () => ok([...i.files]); i.click(); }); }
+
+/* ---------- products ---------- */
+const BLANK = { name: '', price: 0, oldPrice: 0, cost: 0, collection: '', badge: '', description: '', details: [], sizes: [], colors: [], images: [], stock: null, soldOut: false, active: true, featured: false, sort: 0, layout: 'slider' };
+function products() {
+  if (E) return productForm();
+  return `<div class="row"><h2 style="flex:1">Products (${D.products.length})</h2><button class="btn pri fix" data-act="newProduct">+ New product</button></div>
+  ${D.products.map(p => `<div class="card row" style="flex-wrap:nowrap"><div class="pimg fix">${p.images[0] ? `<img class="pimg" src="${esc(p.images[0])}" alt="">` : '?'}</div>
+    <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${p.active ? '' : '<span class="tag no">hidden</span>'} ${p.soldOut || p.stock === 0 ? '<span class="tag s-returned">sold out</span>' : ''} ${p.featured ? '<span class="tag">featured</span>' : ''}
+      <div>${money(p.price)}${p.oldPrice > p.price ? ` <s style="color:var(--muted)">${money(p.oldPrice)}</s>` : ''} · stock ${p.stock == null ? '∞' : p.stock}</div></div>
+    <div class="fix" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="editProduct" data-id="${esc(p.id)}">Edit</button><a class="btn sm" target="_blank" rel="noopener" href="/p/${esc(p.id)}">View</a><button class="btn sm del" data-act="delProduct" data-id="${esc(p.id)}">Delete</button></div></div>`).join('')}`;
+}
+function productForm() {
+  const p = E.p, isNew = E.isNew;
+  return `<div class="row"><h2 style="flex:1">${isNew ? 'New product' : 'Edit product'}</h2><button class="btn sm fix" data-act="cancelEdit">← Back</button></div>
+  <div class="card">
+    <label class="l" for="p_name">Name</label><input id="p_name" value="${esc(p.name)}">
+    ${isNew ? `<label class="l" for="p_slug">Link name (optional, a-z 0-9 -)</label><input id="p_slug" placeholder="e.g. black-jacket">` : `<label class="l">Ad link for this product</label><div class="url">${esc(location.origin)}/p/${esc(E.id)}</div>`}
+    <div class="row"><div><label class="l" for="p_price">Price (${esc(cur())})</label><input id="p_price" type="number" min="0" value="${p.price}"></div>
+      <div><label class="l" for="p_old">Old price (shows crossed out)</label><input id="p_old" type="number" min="0" value="${p.oldPrice || ''}"></div>
+      <div><label class="l" for="p_cost">Your cost (private)</label><input id="p_cost" type="number" min="0" value="${p.cost || ''}"></div></div>
+    <label class="l" for="p_desc">Description</label><textarea id="p_desc">${esc(p.description)}</textarea>
+    <label class="l" for="p_det">Details — one bullet per line</label><textarea id="p_det">${esc((p.details || []).join('\n'))}</textarea>
+    <div class="row"><div><label class="l" for="p_sizes">Sizes (comma separated, empty = none)</label><input id="p_sizes" value="${esc((p.sizes || []).join(', '))}" placeholder="S, M, L, XL"></div>
+      <div><label class="l" for="p_stock">Stock (empty = unlimited)</label><input id="p_stock" type="number" min="0" value="${p.stock == null ? '' : p.stock}"></div></div>
+    <label class="l">Colors</label>
+    <div id="colorRows">${(p.colors || []).map(c => `<div class="crow"><input type="text" class="cn" placeholder="Color name" value="${esc(c.name)}"><input type="color" class="cx swatch" value="${esc(c.hex)}"><button class="btn sm del fix" data-act="rmColor" data-i="${(p.colors || []).indexOf(c)}">✕</button></div>`).join('')}</div>
+    <button class="btn sm" data-act="addColor">+ Add color</button>
+    <label class="l">Photos (first one is the main photo)</label>
+    <div class="thumbs">${p.images.map((u, i) => `<div class="th"><img src="${esc(u)}" alt=""><div class="ct"><button data-act="imgMove" data-i="${i}" data-d="-1" aria-label="Move earlier">←</button><button data-act="imgDel" data-i="${i}" aria-label="Remove">✕</button><button data-act="imgMove" data-i="${i}" data-d="1" aria-label="Move later">→</button></div></div>`).join('')}
+      ${p.images.length ? '' : [0, 1, 2].map(() => '<div class="th"><div class="im">?</div></div>').join('')}</div>
+    <button class="btn sm" data-act="addImages">+ Upload photos</button> <span class="hint">Until you add photos, customers see “?” placeholders.</span>
+    <div class="row"><div><label class="l" for="p_coll">Collection</label><select id="p_coll"><option value="">— none —</option>${D.collections.map(c => `<option value="${esc(c.id)}" ${p.collection === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div><label class="l" for="p_badge">Badge text (optional)</label><input id="p_badge" value="${esc(p.badge)}" placeholder="New / Best seller"></div>
+      <div><label class="l" for="p_layout">Photo layout</label><select id="p_layout"><option value="slider" ${p.layout !== 'stack' ? 'selected' : ''}>Slider + thumbnails</option><option value="stack" ${p.layout === 'stack' ? 'selected' : ''}>Long page (stacked)</option></select></div>
+      <div><label class="l" for="p_sort">Order (lower = first)</label><input id="p_sort" type="number" value="${p.sort || 0}"></div></div>
+    <label class="chk"><input type="checkbox" id="p_active" ${p.active ? 'checked' : ''}> Visible in store</label>
+    <label class="chk"><input type="checkbox" id="p_feat" ${p.featured ? 'checked' : ''}> Featured</label>
+    <label class="chk"><input type="checkbox" id="p_sold" ${p.soldOut ? 'checked' : ''}> Mark as sold out</label>
+    <div class="row" style="margin-top:10px"><button class="btn pri fix" data-act="saveProduct">Save product</button></div>
+  </div>`;
+}
+function collectProduct() {
+  const p = E.p;
+  Object.assign(p, {
+    name: val('p_name'), price: num(val('p_price')) || 0, oldPrice: num(val('p_old')) || 0, cost: num(val('p_cost')) || 0, description: val('p_desc'),
+    details: val('p_det').split('\n').map(s => s.trim()).filter(Boolean), sizes: val('p_sizes').split(',').map(s => s.trim()).filter(Boolean),
+    stock: val('p_stock') === '' ? null : +val('p_stock'), collection: val('p_coll'), badge: val('p_badge'), layout: val('p_layout'), sort: num(val('p_sort')) || 0,
+    active: val('p_active'), featured: val('p_feat'), soldOut: val('p_sold'),
+    colors: $$('.crow').map(r => ({ name: $('.cn', r).value, hex: $('.cx', r).value }))
+  });
+  if (E.isNew) E.slug = val('p_slug');
+}
+
+/* ---------- collections ---------- */
+function collections() {
+  DR.c = DR.c || D.collections.map(c => ({ ...c }));
+  return `<div class="row"><h2 style="flex:1">Collections</h2></div><p class="hint" style="margin-bottom:8px">Groups for your products (e.g. Jackets, Accessories). Customers can filter by them on the home page. Assign a product from its edit screen.</p>
+  <div class="card">${DR.c.map((c, i) => `<div class="crow"><input type="text" class="cname" placeholder="Name" value="${esc(c.name)}"><label class="chk fix" style="margin:0"><input type="checkbox" class="cact" ${c.active !== false ? 'checked' : ''}> visible</label><button class="btn sm del fix" data-act="rmCol" data-i="${i}">✕</button></div>`).join('') || '<p class="hint">No collections yet.</p>'}
+  <div class="row" style="margin-top:8px"><button class="btn sm fix" data-act="addCol">+ Add collection</button><button class="btn pri fix" data-act="saveCols">Save</button></div></div>`;
+}
+function syncCols() { DR.c = $$('.crow').map((r, i) => ({ ...DR.c[i], name: $('.cname', r).value, active: $('.cact', r).checked })); }
+
+/* ---------- pages ---------- */
+function pages() {
+  DR.p = DR.p || D.pages.map(p => ({ ...p }));
+  return `<h2>Pages</h2><p class="hint" style="margin-bottom:8px">Extra pages such as About, Shipping policy, Returns, Contact. They appear as links in your footer.</p>
+  ${DR.p.map((p, i) => `<div class="card pg"><div class="row"><input class="ptitle" placeholder="Title" value="${esc(p.title)}"><label class="chk fix" style="margin:0"><input type="checkbox" class="pact" ${p.active !== false ? 'checked' : ''}> visible</label><button class="btn sm del fix" data-act="rmPage" data-i="${i}">Delete</button></div>
+    <textarea class="pbody" style="margin-top:8px;min-height:120px" placeholder="Text of the page">${esc(p.content)}</textarea>${p.id ? `<div class="hint">/page/${esc(p.id)}</div>` : ''}</div>`).join('')}
+  <div class="row"><button class="btn sm fix" data-act="addPage">+ Add page</button><button class="btn pri fix" data-act="savePages">Save pages</button></div>`;
+}
+function syncPages() { DR.p = $$('.pg').map((r, i) => ({ ...DR.p[i], title: $('.ptitle', r).value, content: $('.pbody', r).value, active: $('.pact', r).checked })); }
+
+/* ---------- design ---------- */
+function design() {
+  const s = D.settings, h = s.hero;
+  DR.logo = DR.logo ?? s.logo; DR.hero = DR.hero ?? h.image;
+  const fonts = [['plex', 'IBM Plex Arabic'], ['cairo', 'Cairo'], ['tajawal', 'Tajawal'], ['almarai', 'Almarai']];
+  return `<h2>Design</h2>
+  <div class="card"><h3 style="margin-top:0">Brand</h3>
+    <div class="row"><div><label class="l" for="d_name">Store name</label><input id="d_name" value="${esc(s.storeName)}"></div><div><label class="l" for="d_cur">Currency label</label><input id="d_cur" value="${esc(s.currency)}"></div></div>
+    <label class="l">Logo (optional — replaces the name in the header)</label>
+    <div class="row"><div class="th fix">${DR.logo ? `<img src="${esc(DR.logo)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upLogo">Upload logo</button>${DR.logo ? '<button class="btn sm del fix" data-act="rmLogo">Remove</button>' : ''}</div>
+    <label class="l" for="d_tag">Tagline</label><input id="d_tag" value="${esc(s.tagline)}">
+    <label class="l" for="d_ann">Announcement bar (top of every page, empty = hidden)</label><input id="d_ann" value="${esc(s.announcement)}">
+    <label class="l" for="d_home">Title above the products on the home page</label><input id="d_home" value="${esc(s.homeTitle)}"></div>
+  <div class="card"><h3 style="margin-top:0">Look</h3>
+    <div class="row"><div><label class="l" for="d_acc">Main color</label><input type="color" id="d_acc" value="${esc(s.accent)}"></div><div><label class="l" for="d_bg">Background</label><input type="color" id="d_bg" value="${esc(s.bg)}"></div><div><label class="l" for="d_ink">Text color</label><input type="color" id="d_ink" value="${esc(s.ink)}"></div></div>
+    <div class="row"><div><label class="l" for="d_font">Text font</label><select id="d_font">${fonts.map(([k, n]) => `<option value="${k}" ${s.font === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label class="l" for="d_hfont">Title font</label><select id="d_hfont">${[['kufi', 'Reem Kufi']].concat(fonts.slice(1)).map(([k, n]) => `<option value="${k}" ${s.headFont === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label class="l" for="d_dir">Direction</label><select id="d_dir"><option value="rtl" ${s.dir === 'rtl' ? 'selected' : ''}>Right-to-left (Arabic)</option><option value="ltr" ${s.dir === 'ltr' ? 'selected' : ''}>Left-to-right</option></select></div></div>
+    <div class="row"><div><label class="l" for="d_rad">Corner roundness (0–24)</label><input type="number" id="d_rad" min="0" max="24" value="${s.radius}"></div><div><label class="l" for="d_cols">Products per row on desktop (2–4)</label><input type="number" id="d_cols" min="2" max="4" value="${s.cols}"></div></div>
+    <label class="chk"><input type="checkbox" id="d_showcol" ${s.showCollections ? 'checked' : ''}> Show collection filter on the home page</label></div>
+  <div class="card"><h3 style="margin-top:0">Home banner</h3>
+    <label class="chk"><input type="checkbox" id="h_on" ${h.enabled ? 'checked' : ''}> Show banner</label>
+    <div class="row"><div class="th fix" style="width:160px">${DR.hero ? `<img src="${esc(DR.hero)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upHero">Upload banner photo</button>${DR.hero ? '<button class="btn sm del fix" data-act="rmHero">Remove</button>' : ''}</div>
+    <label class="l" for="h_t">Headline</label><input id="h_t" value="${esc(h.title)}">
+    <label class="l" for="h_s">Sub-headline</label><input id="h_s" value="${esc(h.subtitle)}">
+    <div class="row"><div><label class="l" for="h_b">Button text (empty = no button)</label><input id="h_b" value="${esc(h.button)}"></div><div><label class="l" for="h_l">Button link</label><input id="h_l" value="${esc(h.link)}" placeholder="#products or /p/jacket"></div></div></div>
+  <div class="card"><h3 style="margin-top:0">Wording</h3><p class="hint">Every sentence customers see. Leave empty to use the default.</p>
+    ${Object.keys(D.textDefaults).map(k => `<label class="l" for="t_${k}">${k}</label><input class="tx" id="t_${k}" data-k="${k}" value="${esc(s.texts[k] || '')}" placeholder="${esc(D.textDefaults[k])}">`).join('')}</div>
+  <button class="btn pri" data-act="saveDesign">Save design</button>`;
+}
+
+/* ---------- shipping ---------- */
+function shipping() {
+  const s = D.settings;
+  return `<h2>Shipping</h2>
+  <div class="card"><div class="row"><div><label class="l" for="s_home">Home delivery fee</label><input id="s_home" type="number" min="0" value="${s.homeFee}"></div><div><label class="l" for="s_desk">Desk pickup fee</label><input id="s_desk" type="number" min="0" value="${s.deskFee}"></div><div><label class="l" for="s_free">Free shipping over (0 = never)</label><input id="s_free" type="number" min="0" value="${s.freeOver}"></div></div>
+    <label class="chk"><input type="checkbox" id="s_deskon" ${s.deskEnabled ? 'checked' : ''}> Offer desk pickup</label></div>
+  <h3>Price per wilaya (empty = default fee above)</h3>
+  <div class="scroll"><table><tr><th>#</th><th>Wilaya</th><th>Home</th><th>Desk</th></tr>
+  ${s.wilayas.map((w, i) => { const o = s.wilayaFees[i + 1] || {}; return `<tr><td>${i + 1}</td><td>${esc(w)}</td><td><input class="wf" data-w="${i + 1}" data-t="home" type="number" min="0" value="${o.home ?? ''}" placeholder="${s.homeFee}"></td><td><input class="wf" data-w="${i + 1}" data-t="desk" type="number" min="0" value="${o.desk ?? ''}" placeholder="${s.deskFee}"></td></tr>`; }).join('')}</table></div>
+  <h3>Blocked phone numbers</h3><textarea id="s_block" placeholder="One per line">${esc(s.blocked.join('\n'))}</textarea>
+  <p class="hint">People using these numbers can't place orders (useful for fake or abusive orders).</p>
+  <button class="btn pri" style="margin-top:10px" data-act="saveShipping">Save shipping</button>`;
+}
+
+/* ---------- coupons ---------- */
+function coupons() {
+  DR.k = DR.k || D.settings.coupons.map(c => ({ ...c }));
+  return `<h2>Coupons</h2><div class="card">
+  ${DR.k.map((c, i) => `<div class="row kc" style="margin-bottom:8px"><input class="kcode" placeholder="CODE" value="${esc(c.code)}" dir="ltr">
+    <select class="ktype"><option value="percent" ${c.type === 'percent' ? 'selected' : ''}>% off</option><option value="amount" ${c.type === 'amount' ? 'selected' : ''}>Fixed amount off</option><option value="shipping" ${c.type === 'shipping' ? 'selected' : ''}>Free shipping</option></select>
+    <input class="kval" type="number" min="0" placeholder="Value" value="${c.value ?? ''}"><input class="kmin" type="number" min="0" placeholder="Min order" value="${c.min || ''}"><input class="klim" type="number" min="0" placeholder="Max uses" value="${c.limit || ''}">
+    <span class="fix hint">used ${c.used || 0}</span><label class="chk fix" style="margin:0"><input type="checkbox" class="kact" ${c.active !== false ? 'checked' : ''}> on</label><button class="btn sm del fix" data-act="rmCoupon" data-i="${i}">✕</button></div>`).join('') || '<p class="hint">No coupons yet.</p>'}
+  <div class="row"><button class="btn sm fix" data-act="addCoupon">+ Add coupon</button><button class="btn pri fix" data-act="saveCoupons">Save coupons</button></div></div>`;
+}
+function syncCoupons() { DR.k = $$('.kc').map((r, i) => ({ ...DR.k[i], code: $('.kcode', r).value, type: $('.ktype', r).value, value: +$('.kval', r).value || 0, min: +$('.kmin', r).value || 0, limit: +$('.klim', r).value || 0, active: $('.kact', r).checked })); }
+
+/* ---------- settings ---------- */
+function settings() {
+  const s = D.settings;
+  return `<h2>Settings</h2>
+  <div class="card"><h3 style="margin-top:0">Contact</h3>
+    <div class="row"><div><label class="l" for="x_wa">WhatsApp number (country code, digits only)</label><input id="x_wa" value="${esc(s.whatsapp)}" placeholder="213550123456" dir="ltr"></div><div><label class="l" for="x_ph">Phone shown in footer</label><input id="x_ph" value="${esc(s.phone)}" dir="ltr"></div></div>
+    <div class="row"><div><label class="l" for="x_ig">Instagram link</label><input id="x_ig" value="${esc(s.instagram)}" placeholder="https://instagram.com/…" dir="ltr"></div><div><label class="l" for="x_fb">Facebook link</label><input id="x_fb" value="${esc(s.facebook)}" dir="ltr"></div><div><label class="l" for="x_tt">TikTok link</label><input id="x_tt" value="${esc(s.tiktok)}" dir="ltr"></div></div>
+    <label class="l" for="x_foot">Footer text</label><input id="x_foot" value="${esc(s.footer)}"></div>
+  <div class="card"><h3 style="margin-top:0">Ads &amp; tracking</h3>
+    <div class="row"><div><label class="l" for="x_px">Meta (Facebook/Instagram) Pixel ID</label><input id="x_px" value="${esc(s.metaPixel)}" dir="ltr"></div><div><label class="l" for="x_tp">TikTok Pixel ID</label><input id="x_tp" value="${esc(s.tiktokPixel)}" dir="ltr"></div></div>
+    <p class="hint">Sends ViewContent, AddToCart, InitiateCheckout and Purchase events so your ads can optimize.</p></div>
+  <div class="card"><h3 style="margin-top:0">Google / link preview (SEO)</h3>
+    <label class="l" for="x_st">Home page title</label><input id="x_st" value="${esc(s.seoTitle)}"><label class="l" for="x_sd">Description</label><textarea id="x_sd" style="min-height:60px">${esc(s.seoDesc)}</textarea></div>
+  <button class="btn pri" data-act="saveSettings">Save settings</button>
+  <h3>Backup</h3><a class="btn" href="/api/admin/backup">Download full backup (.json)</a>
+  <p class="hint" style="margin-top:6px">Your data lives in <code>data/db.json</code> and photos in <code>uploads/</code> on the server. Admin password: set <code>ADMIN_PASSWORD</code> when starting the server.</p>`;
+}
+
+/* ---------- actions ---------- */
+async function saveSettings(body, msg) { D.settings = await api('PUT', 'settings', body); toast(msg || 'Saved'); }
+const ACT = {
+  tab: el => setTab(el.dataset.t),
+  logout: () => run(async () => { await api('POST', 'logout', {}); showLogin(); }),
+  /* orders */
+  saveNote: el => run(async () => { const o = await api('PATCH', 'orders/' + el.dataset.id, { note: val('note' + el.dataset.id) }); Object.assign(D.orders.find(x => x.id === o.id), o); }, 'Note saved'),
+  delOrder: el => { if (!confirm('Delete order #' + el.dataset.id + '? This cannot be undone.')) return; run(async () => { await api('DELETE', 'orders/' + el.dataset.id); await load(); render(); }, 'Deleted'); },
+  /* products */
+  newProduct: () => { E = { isNew: true, p: JSON.parse(JSON.stringify(BLANK)), slug: '' }; render(); },
+  editProduct: el => { const p = D.products.find(x => x.id === el.dataset.id); E = { isNew: false, id: p.id, p: JSON.parse(JSON.stringify(p)) }; render(); window.scrollTo(0, 0); },
+  cancelEdit: () => { E = null; render(); },
+  delProduct: el => { if (!confirm('Delete this product permanently?')) return; run(async () => { await api('DELETE', 'products/' + el.dataset.id); await load(); render(); }, 'Deleted'); },
+  addColor: () => { collectProduct(); E.p.colors.push({ name: '', hex: '#000000' }); render(); },
+  rmColor: el => { collectProduct(); E.p.colors.splice(+el.dataset.i, 1); render(); },
+  imgDel: el => { collectProduct(); E.p.images.splice(+el.dataset.i, 1); render(); },
+  imgMove: el => { collectProduct(); const a = E.p.images, i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; render(); },
+  addImages: () => run(async () => {
+    const files = await pickFiles(true); if (!files.length) return; collectProduct(); toast('Uploading…');
+    for (const f of files) { if (E.p.images.length >= 12) break; E.p.images.push(await uploadFile(f)); }
+    render();
+  }),
+  saveProduct: el => run(async () => {
+    collectProduct(); el.disabled = true;
+    try {
+      const body = { ...E.p, slug: E.slug };
+      if (E.isNew) await api('POST', 'products', body); else await api('PUT', 'products/' + E.id, body);
+    } finally { el.disabled = false; }
+    await load(); E = null; render();
+  }, 'Product saved'),
+  /* collections */
+  addCol: () => { syncCols(); DR.c.push({ name: '', active: true }); render(); },
+  rmCol: el => { syncCols(); DR.c.splice(+el.dataset.i, 1); render(); },
+  saveCols: () => run(async () => { syncCols(); await api('PUT', 'collections', { collections: DR.c }); await load(); DR = {}; render(); }, 'Saved'),
+  /* pages */
+  addPage: () => { syncPages(); DR.p.push({ title: '', content: '', active: true }); render(); },
+  rmPage: el => { syncPages(); DR.p.splice(+el.dataset.i, 1); render(); },
+  savePages: () => run(async () => {
+    syncPages();
+    const slugify = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    DR.p.forEach(p => { if (!p.id) p.id = slugify(p.title); });
+    await api('PUT', 'pages', { pages: DR.p }); await load(); DR = {}; render();
+  }, 'Saved'),
+  /* design */
+  upLogo: () => run(async () => { const [f] = await pickFiles(); if (!f) return; collectDesignTexts(); DR.logo = await uploadFile(f, true); render(); }),
+  rmLogo: () => { collectDesignTexts(); DR.logo = ''; render(); },
+  upHero: () => run(async () => { const [f] = await pickFiles(); if (!f) return; collectDesignTexts(); DR.hero = await uploadFile(f); render(); }),
+  rmHero: () => { collectDesignTexts(); DR.hero = ''; render(); },
+  saveDesign: () => run(async () => {
+    const texts = {}; $$('.tx').forEach(i => { if (i.value.trim()) texts[i.dataset.k] = i.value.trim(); });
+    await saveSettings({
+      storeName: val('d_name'), currency: val('d_cur'), logo: DR.logo, tagline: val('d_tag'), announcement: val('d_ann'), homeTitle: val('d_home'),
+      accent: val('d_acc'), bg: val('d_bg'), ink: val('d_ink'), font: val('d_font'), headFont: val('d_hfont'), dir: val('d_dir'), radius: val('d_rad'), cols: val('d_cols'), showCollections: val('d_showcol'),
+      hero: { enabled: val('h_on'), image: DR.hero, title: val('h_t'), subtitle: val('h_s'), button: val('h_b'), link: val('h_l') }, texts
+    }, 'Design saved');
+    DR = {}; render();
+  }),
+  /* shipping */
+  saveShipping: () => run(async () => {
+    const wf = {}; $$('.wf').forEach(i => { if (i.value !== '') (wf[i.dataset.w] = wf[i.dataset.w] || {})[i.dataset.t] = +i.value; });
+    await saveSettings({ homeFee: val('s_home'), deskFee: val('s_desk'), freeOver: val('s_free'), deskEnabled: val('s_deskon'), wilayaFees: wf, blocked: val('s_block') }, 'Shipping saved');
+  }),
+  /* coupons */
+  addCoupon: () => { syncCoupons(); DR.k.push({ code: '', type: 'percent', value: 10, active: true }); render(); },
+  rmCoupon: el => { syncCoupons(); DR.k.splice(+el.dataset.i, 1); render(); },
+  saveCoupons: () => run(async () => { syncCoupons(); await saveSettings({ coupons: DR.k }, 'Coupons saved'); DR = {}; render(); }),
+  /* settings */
+  saveSettings: () => run(() => saveSettings({
+    whatsapp: val('x_wa'), phone: val('x_ph'), instagram: val('x_ig'), facebook: val('x_fb'), tiktok: val('x_tt'), footer: val('x_foot'),
+    metaPixel: val('x_px'), tiktokPixel: val('x_tp'), seoTitle: val('x_st'), seoDesc: val('x_sd')
+  }, 'Settings saved'))
+};
+function collectDesignTexts() { /* keep typed-but-unsaved text when the page re-renders after an upload */
+  const s = D.settings, g = id => val(id);
+  Object.assign(s, { storeName: g('d_name'), currency: g('d_cur'), tagline: g('d_tag'), announcement: g('d_ann'), homeTitle: g('d_home'), accent: g('d_acc'), bg: g('d_bg'), ink: g('d_ink'), font: g('d_font'), headFont: g('d_hfont'), dir: g('d_dir'), radius: +g('d_rad'), cols: +g('d_cols'), showCollections: g('d_showcol') });
+  s.hero = { ...s.hero, enabled: g('h_on'), title: g('h_t'), subtitle: g('h_s'), button: g('h_b'), link: g('h_l') };
+  s.texts = {}; $$('.tx').forEach(i => { if (i.value.trim()) s.texts[i.dataset.k] = i.value.trim(); });
+}
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el, e); });
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-chg]'); if (!el) return;
+  const k = el.dataset.chg;
+  if (k === 'ordStatus') { ordF.status = el.value; render(); }
+  if (k === 'visKind') { visF.kind = el.value; render(); }
+  if (k === 'ordStatusSet') run(async () => { const o = await api('PATCH', 'orders/' + el.dataset.id, { status: el.value }); Object.assign(D.orders.find(x => x.id === o.id), o); render(); }, 'Status updated');
+});
+
+/* new-order alerts + live count */
+setInterval(async () => {
+  if (!D || $('#app').hidden) return;
+  try {
+    const p = await api('GET', 'ping');
+    $('#live').textContent = '● ' + p.live + ' online';
+    if (p.fresh > lastFresh) { toast('🔔 New order received'); const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if (!typing && !E) { await load(); render(); } }
+    lastFresh = p.fresh;
+  } catch {}
+}, 20000);
+
+start();
+</script>
+</body>
+</html>

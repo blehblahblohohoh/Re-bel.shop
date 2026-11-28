@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--META-->
+<style>
+body{padding-bottom:84px}
+.pw{max-width:560px;margin:0 auto}
+@media(min-width:900px){.pw{max-width:1040px;display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:24px 18px;align-items:start}.pw .gcol{position:sticky;top:76px}.bar{display:none}body{padding-bottom:0}}
+.gal{position:relative;background:var(--surface)}
+.badge{position:absolute;top:12px;inset-inline-start:12px;z-index:2;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:3px 12px;border-radius:999px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;container-type:inline-size;background:var(--ph1)}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.stack .slide{aspect-ratio:auto;margin-bottom:6px}
+.stack .slide img{height:auto}
+.stack .slide .q{aspect-ratio:4/5}
+.thumbs{display:flex;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.thumb{flex:1 0 60px;max-width:84px;aspect-ratio:1;border:2px solid transparent;border-radius:6px;overflow:hidden;padding:0;background:none;cursor:pointer;container-type:inline-size}
+.thumb[aria-current=true]{border-color:var(--accent)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .q b{font-size:28px}
+.info{padding:16px 16px 4px}
+.info h1{font:600 26px/1.3 var(--head);margin-bottom:4px}
+.prices{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:22px;margin-bottom:8px}
+.prices .old{font-size:17px}
+.desc{white-space:pre-line;margin-bottom:10px}
+.details{list-style:none;padding:0;display:grid;gap:4px;margin-bottom:12px}
+.details li::before{content:"✓";color:var(--accent);font-weight:700;margin-inline-end:8px}
+.left{color:#a11;font-weight:600;font-size:14px;margin-bottom:8px}
+.opt{margin:12px 0 4px;font-weight:500;font-size:14px}
+.opt b{font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.sw input{position:absolute;opacity:0}
+.sw span{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 3px var(--bg);cursor:pointer}
+.sw input:checked+span{border-color:var(--ink)}
+.sw input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.qty button{width:40px;height:40px;border:0;background:none;font:600 20px var(--font);cursor:pointer;color:inherit}
+.qty output{min-width:28px;text-align:center;font-weight:600}
+.acts{display:grid;gap:10px;margin-top:16px}
+.sold{background:var(--ink);color:var(--bg);text-align:center;padding:12px;border-radius:var(--r);font-weight:600}
+.ocol{padding:14px 16px}
+.rel{padding:8px 16px 26px;grid-column:1/-1}
+.rel h2{font:600 22px var(--head);margin-bottom:10px}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px;transition:transform .2s}
+.bar.hide{transform:translateY(110%)}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar .p{font-weight:600;font-size:18px;white-space:nowrap;color:var(--accent)}
+.bar .btn{padding:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;z-index:20;font-weight:500}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<div id="main"></div>
+<div id="ftr"></div>
+<div class="bar" id="bar" hidden><div class="in"><span class="p" id="barPrice"></span><a class="btn" id="barBtn" href="#order" style="text-align:center;text-decoration:none"></a></div></div>
+<script>window.PAGE_ID = location.pathname.split('/').pop();</script>
+<script src="/track.js"></script>
+<script src="/store.js"></script>
+<script>
+(async () => {
+  const data = await boot();
+  const r = await fetch('/api/product?id=' + encodeURIComponent(PAGE_ID));
+  if (!r.ok) { $('#main').innerHTML = `<p style="padding:50px 16px;text-align:center">${esc(T('notFound'))}<br><a href="/">${esc(T('backToStore'))}</a></p>`; return; }
+  const P = await r.json();
+  document.title = P.name + ' - ' + ST.storeName;
+  let size = P.sizes[0] || '', color = P.colors[0] ? P.colors[0].name : '', qty = 1, co = null;
+
+  const imgs = P.images, PH = [0, 1, 2, 3];
+  const slide = u => `<div class="slide">${u ? `<img src="${esc(u)}" alt="${esc(P.name)}">` : qMark(T('photoHere'))}</div>`;
+  const stack = P.layout === 'stack';
+  const pct = P.oldPrice > P.price ? Math.round((1 - P.price / P.oldPrice) * 100) : 0;
+  const badge = P.badge || (pct ? T('badgeOff') + ' ' + pct + '%' : '');
+  const bd = badge ? `<div class="badge">${esc(badge)}</div>` : '';
+  const gallery = stack
+    ? `<div class="gal stack">${bd}${(imgs.length ? imgs : [''] ).map(slide).join('')}</div>`
+    : `<div class="gal">${bd}<div class="track" id="track">${(imgs.length ? imgs : PH.map(() => '')).map(slide).join('')}</div></div>
+       <div class="thumbs" id="thumbs">${(imgs.length ? imgs : PH.map(() => '')).map((u, i) => `<button type="button" class="thumb" data-i="${i}" aria-label="${i + 1}">${u ? `<img src="${esc(u)}" alt="">` : qMark()}</button>`).join('')}</div>`;
+
+  $('#main').innerHTML = `<div class="pw">
+    <div class="gcol">${gallery}</div>
+    <div class="ccol">
+      <section class="info">
+        <h1>${esc(P.name)}</h1>
+        <div class="prices"><span class="now">${money(P.price)}</span>${pct ? `<span class="old">${money(P.oldPrice)}</span>` : ''}</div>
+        ${P.stock != null && !P.soldOut ? `<div class="left">${esc(T('onlyLeft').replace('{n}', P.stock))}</div>` : ''}
+        ${P.description ? `<p class="desc">${esc(P.description)}</p>` : ''}
+        ${P.details.length ? `<ul class="details">${P.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+        ${P.soldOut ? `<div class="sold">${esc(T('soldOut'))}</div>` : `
+        ${P.sizes.length ? `<div class="opt">${esc(T('size'))}</div><div class="chips" id="sizes">${P.sizes.map((s, i) => `<label class="chip"><input type="radio" name="size" value="${esc(s)}" ${i === 0 ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div>` : ''}
+        ${P.colors.length ? `<div class="opt">${esc(T('color'))}: <b id="cname">${esc(color)}</b></div><div class="chips" id="colors">${P.colors.map((c, i) => `<label class="sw"><input type="radio" name="color" value="${esc(c.name)}" ${i === 0 ? 'checked' : ''}><span style="background:${esc(c.hex)}" title="${esc(c.name)}"></span></label>`).join('')}</div>` : ''}
+        <div class="opt">${esc(T('qty'))}</div>
+        <div class="qty"><button type="button" id="plus" aria-label="+">+</button><output id="qty">1</output><button type="button" id="minus" aria-label="-">−</button></div>
+        <div class="acts"><button class="btn alt" id="add" type="button">${esc(T('addToCart'))}</button></div>`}
+      </section>
+      ${P.soldOut ? '' : `<section class="ocol" id="order"><div class="co"><h2>${esc(T('completeOrder'))}</h2><div id="coRoot"></div></div></section>`}
+    </div>
+    ${P.related.length ? `<section class="rel"><h2>${esc(T('related'))}</h2><div class="grid">${P.related.map(cardHtml).join('')}</div></section>` : ''}
+  </div>`;
+
+  /* slider thumbnails */
+  const tr = $('#track');
+  if (tr) {
+    const th = $$('.thumb'), mark = i => th.forEach((t, j) => t.setAttribute('aria-current', i === j));
+    mark(0);
+    th.forEach(t => t.onclick = () => { const d = getComputedStyle(tr).direction === 'rtl' ? -1 : 1; tr.scrollTo({ left: d * +t.dataset.i * tr.clientWidth, behavior: 'smooth' }); });
+    tr.addEventListener('scroll', () => mark(Math.round(Math.abs(tr.scrollLeft) / tr.clientWidth)), { passive: true });
+  }
+
+  ev('ViewContent', { value: P.price, content_ids: [P.id], content_type: 'product' });
+  if (P.soldOut) return;
+
+  const items = () => [{ productId: P.id, size, color, qty }];
+  co = mountCheckout($('#coRoot'), { items });
+  const upd = () => { $('#qty').textContent = qty; co.refresh(); };
+  $$('input[name=size]').forEach(i => i.onchange = () => { size = i.value; co.refresh(); });
+  $$('input[name=color]').forEach(i => i.onchange = () => { color = i.value; $('#cname').textContent = color; co.refresh(); });
+  $('#plus').onclick = () => { qty = Math.min(10, qty + 1); upd(); };
+  $('#minus').onclick = () => { qty = Math.max(1, qty - 1); upd(); };
+  $('#add').onclick = () => {
+    cart.add({ productId: P.id, size, color, qty });
+    track('cart'); ev('AddToCart', { value: P.price * qty, content_ids: [P.id] });
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = T('added') + ' ✔'; document.body.append(t); setTimeout(() => t.remove(), 1800);
+  };
+
+  /* sticky buy bar */
+  const bar = $('#bar'); bar.hidden = false;
+  $('#barPrice').textContent = money(P.price); $('#barBtn').textContent = T('buyNow');
+  new IntersectionObserver(([e]) => bar.classList.toggle('hide', e.isIntersecting), { threshold: .1 }).observe($('#order'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--META-->
+<style>
+.pg{max-width:720px;margin:0 auto;padding:26px 16px 40px}
+.pg h1{font:600 30px var(--head);margin-bottom:14px}
+.pg .body{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="pg" id="pg"></main>
+<div id="ftr"></div>
+<script>window.PAGE_ID = 'page-' + location.pathname.split('/').pop();</script>
+<script src="/track.js"></script>
+<script src="/store.js"></script>
+<script>
+(async () => {
+  await boot();
+  const r = await fetch('/api/page?id=' + encodeURIComponent(location.pathname.split('/').pop()));
+  if (!r.ok) { $('#pg').innerHTML = `<p style="text-align:center;padding:40px 0">${esc(T('notFound'))}<br><a href="/">${esc(T('backToStore'))}</a></p>`; return; }
+  const p = await r.json();
+  document.title = p.title + ' - ' + ST.storeName;
+  $('#pg').innerHTML = `<h1>${esc(p.title)}</h1><div class="body">${esc(p.content)}</div>`;
+})();
+</script>
+</body>
+</html>

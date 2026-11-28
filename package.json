@@ -1,0 +1,7 @@
+{
+  "name": "re-bel",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": { "start": "node boot.js" },
+  "engines": { "node": ">=18" }
+}
