@@ -81,6 +81,53 @@ th{background:#ece9e3;font-size:12px;text-transform:uppercase;letter-spacing:.04
 .crow input[type=text]{flex:1}
 .swatch{width:50px;flex:none}
 .url{font-family:ui-monospace,monospace;font-size:12px;background:#fff;border:1px dashed var(--line);padding:6px 8px;border-radius:6px;overflow-wrap:anywhere}
+.cf{display:flex;gap:8px;align-items:center}
+.cfb{width:46px;height:40px;border-radius:8px;border:1.5px solid var(--line);cursor:pointer;flex:none;padding:0}
+.cfb.empty{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 50%/12px 12px!important}
+.cfi{flex:1;min-width:90px;font-family:ui-monospace,monospace}
+.cfi.bad{border-color:#a11}
+.cs{position:fixed;inset:0;z-index:60;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.cs{align-items:center}}
+.csbox{background:var(--surface);width:100%;max-width:430px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+@media(min-width:700px){.csbox{border-radius:16px}}
+.cshead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.csprev{height:52px;border-radius:10px;border:1px solid var(--line);margin:8px 0;display:flex;align-items:center;justify-content:center;font:600 13px ui-monospace,monospace}
+.sv{position:relative;height:180px;border-radius:10px;touch-action:none;cursor:crosshair;margin-bottom:12px}
+.hue{position:relative;height:24px;border-radius:99px;touch-action:none;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);margin-bottom:12px}
+.sv i,.hue i{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0007;transform:translate(-50%,-50%);pointer-events:none}
+.csbox h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 6px}
+.swg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.swg button{aspect-ratio:1;border-radius:8px;border:1.5px solid #0002;cursor:pointer;padding:0}
+.named{display:flex;flex-wrap:wrap;gap:6px}
+.named button{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px 3px 4px;cursor:pointer;font-size:13px}
+.named i{width:20px;height:20px;border-radius:50%;border:1px solid #0003;display:block}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}
+.preset{border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;cursor:pointer;text-align:start;font-size:12px;font-weight:600}
+.preset .d{display:flex;gap:4px;margin-bottom:5px}
+.preset .d i{width:22px;height:22px;border-radius:50%;border:1px solid #0003}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.sec>summary{padding:13px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:'▾'}
+details.sec[open]>summary::after{content:'▴'}
+details.sec>.in{padding:0 14px 14px}
+.savebar{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+.pc{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pc .pim{position:relative;background:#ddd;width:100%}
+.pc .pim img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pc .tg{position:absolute;top:6px;inset-inline-start:6px;background:var(--ox);color:#fff;font-size:11px;padding:1px 8px;border-radius:99px;z-index:1}
+.pc .dot{position:absolute;top:6px;inset-inline-end:6px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004;z-index:1}
+.pc .pb{display:grid;grid-template-columns:repeat(5,1fr)}
+.pc .pb button{border:0;border-top:1px solid var(--line);background:none;padding:10px 0;font-size:16px;cursor:pointer}
+.pc .pb button:active{background:#eee}
+.pc select{border-radius:0;border:0;border-top:1px solid var(--line);font-size:13px;padding:8px}
+.pc.over{outline:3px dashed var(--ox)}
+.pc[draggable=true]{cursor:grab}
+.prevbox{display:flex;justify-content:center;background:#cfcbc3;padding:10px;border-radius:10px;margin-top:8px}
+.prevbox iframe{border:0;background:#fff;border-radius:8px;max-width:100%}
+input[type=range]{padding:0;accent-color:var(--ox)}
+.pad-b{height:70px}
 </style>
 </head>
 <body>
@@ -249,6 +296,68 @@ function visitors() {
 }
 AFTER.visitors = () => { const i = $('#visQ'); if (i) i.oninput = () => { visF.q = i.value; const p = i.selectionStart; render(); const n = $('#visQ'); n.focus(); n.setSelectionRange(p, p); }; };
 
+/* ---------- colour picker (bottom sheet) ---------- */
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb2hex = (r, g, b) => '#' + [r, g, b].map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
+function hsv2rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0; if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+const hsv2hex = (h, s, v) => rgb2hex(...hsv2rgb(h, s, v));
+const isHex = v => /^#[0-9a-f]{6}$/i.test(v);
+function normHex(v) { v = String(v || '').trim().replace(/^#?/, '#').toLowerCase(); if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join(''); return isHex(v) ? v : ''; }
+const SWATCHES = (() => {
+  const a = ['#000000', '#222222', '#444444', '#777777', '#aaaaaa', '#cccccc', '#eeeeee', '#ffffff'];
+  [[0, 'reds'], [20], [38], [50], [90], [140], [170], [195], [215], [245], [275], [320]].forEach(([h]) => { [[.9, .35], [.8, .55], [.7, .8], [.5, .95]].forEach(([s, v]) => a.push(hsv2hex(h, s, v))); });
+  return a;
+})();
+/* Fashion colours: [English, Arabic, hex] */
+const NAMED = [['Black', 'أسود', '#111111'], ['White', 'أبيض', '#f5f5f5'], ['Off-white', 'أبيض كريمي', '#efe9dc'], ['Grey', 'رمادي', '#8a8a8a'], ['Charcoal', 'فحمي', '#3a3a3c'], ['Navy', 'كحلي', '#1f2a44'], ['Blue', 'أزرق', '#2f6fd0'], ['Sky blue', 'سماوي', '#7fb7e6'], ['Teal', 'تركوازي', '#1f8a8a'], ['Green', 'أخضر', '#2e7d32'], ['Olive', 'زيتي', '#6b7a2b'], ['Khaki', 'كاكي', '#b5a67a'], ['Beige', 'بيج', '#d8c3a5'], ['Camel', 'جملي', '#b57b3f'], ['Brown', 'بني', '#6b4a32'], ['Burgundy', 'عنابي', '#6e1f2f'], ['Red', 'أحمر', '#c62828'], ['Orange', 'برتقالي', '#ef7d22'], ['Yellow', 'أصفر', '#f2c230'], ['Pink', 'وردي', '#ee8fb0'], ['Purple', 'بنفسجي', '#7a4bb5'], ['Silver', 'فضي', '#c0c0c0'], ['Gold', 'ذهبي', '#c9a24b']];
+const PRESETS = [['Classic brick', '#8a2b2b', '#e6e4df', '#2b1f19'], ['Midnight gold', '#c9a24b', '#14110f', '#f3ead9'], ['Ocean', '#1b6f8f', '#eef3f6', '#0f2a3a'], ['Sage', '#4f7a3c', '#eef0e8', '#24301f'], ['Rose', '#c2445c', '#f8ecec', '#3a1f24'], ['Mono', '#111111', '#f4f4f4', '#111111'], ['Sand', '#b4691f', '#f3ead8', '#3b2c1a'], ['Violet night', '#8b6cf0', '#15121f', '#ece8f7'], ['Olive street', '#6b7a2b', '#e9e8dc', '#22261a'], ['Sunset', '#e5602b', '#fff4ea', '#3a1c10'], ['Navy', '#243b8f', '#f1f3f8', '#121a33'], ['Forest dark', '#3fb27f', '#0f1a14', '#e7f1e9'], ['Pure white', '#d62828', '#ffffff', '#1a1a1a'], ['Concrete', '#ff5a1f', '#d9d9d6', '#1c1c1c']];
+
+/* a colour input: swatch button + hex box. opts: named (product colours), clear (may be empty), ui (settings key) */
+function colorField(id, value, o = {}) {
+  const v = value || '';
+  return `<div class="cf"><button type="button" class="cfb ${v ? '' : 'empty'}" style="background:${esc(v || '#fff')}" data-act="pickColor" data-for="${id}" ${o.named ? 'data-named="1"' : ''} ${o.clear ? 'data-clear="1"' : ''} aria-label="Pick colour"></button>
+    <input type="text" class="cfi" id="${id}" value="${esc(v)}" maxlength="7" dir="ltr" placeholder="${o.clear ? 'auto' : '#000000'}" ${o.ui ? `data-ui="${o.ui}"` : ''}>${o.clear ? `<button type="button" class="btn sm fix" data-act="clearColor" data-for="${id}">Auto</button>` : ''}</div>`;
+}
+let CS = null;
+function openColor(hex, onPick, o = {}) {
+  const [r, g, b] = hex2rgb(isHex(hex) ? hex : '#8a2b2b'), [h, s, v] = rgb2hsv(r, g, b);
+  CS = { h, s, v, onPick, hex: isHex(hex) ? hex : '#8a2b2b' };
+  const ar = D.settings.dir === 'rtl';
+  const el = document.createElement('div'); el.className = 'cs'; el.id = 'cs';
+  el.innerHTML = `<div class="csbox"><div class="cshead"><b>${esc(o.title || 'Choose a colour')}</b><button class="btn pri sm" data-act="csClose">Done</button></div>
+    <div class="csprev" id="csPrev"></div>
+    <div class="sv" id="csSV"><i id="csSVk"></i></div><div class="hue" id="csH"><i id="csHk"></i></div>
+    <input type="text" id="csHex" dir="ltr" maxlength="7" style="font-family:ui-monospace,monospace" aria-label="Hex colour">
+    ${o.named ? `<h4>Popular colours</h4><div class="named">${NAMED.map(([en, arb, hx]) => `<button type="button" data-act="csNamed" data-hex="${hx}" data-name="${esc(ar ? arb : en)}"><i style="background:${hx}"></i>${esc(ar ? arb : en)}</button>`).join('')}</div>` : ''}
+    <h4>Suggestions</h4><div class="swg">${SWATCHES.map(c => `<button type="button" style="background:${c}" data-act="csSw" data-hex="${c}" aria-label="${c}"></button>`).join('')}</div>
+    ${(CS_RECENT.length) ? `<h4>Recent</h4><div class="swg">${CS_RECENT.map(c => `<button type="button" style="background:${c}" data-act="csSw" data-hex="${c}" aria-label="${c}"></button>`).join('')}</div>` : ''}</div>`;
+  el.onclick = e => { if (e.target === el) closeColor(); };
+  document.body.append(el);
+  const drag = (box, fn) => box.addEventListener('pointerdown', e => {
+    box.setPointerCapture(e.pointerId);
+    const go = ev => { const rc = box.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (ev.clientX - rc.left) / rc.width)), Math.min(1, Math.max(0, (ev.clientY - rc.top) / rc.height))); };
+    go(e); const up = () => { box.removeEventListener('pointermove', go); box.removeEventListener('pointerup', up); }; box.addEventListener('pointermove', go); box.addEventListener('pointerup', up);
+  });
+  drag($('#csSV'), (x, y) => { CS.s = x; CS.v = 1 - y; csApply(); });
+  drag($('#csH'), x => { CS.h = x * 360; csApply(); });
+  $('#csHex').oninput = e => { const n = normHex(e.target.value); if (n) { [CS.h, CS.s, CS.v] = rgb2hsv(...hex2rgb(n)); csApply(true); } };
+  csApply();
+}
+const CS_RECENT = (() => { try { return JSON.parse(localStorage.getItem('rb_recent') || '[]'); } catch { return []; } })();
+function csApply(fromHex, name) {
+  if (!CS) return;
+  const hx = hsv2hex(CS.h, CS.s, CS.v); CS.hex = hx;
+  $('#csPrev').style.background = hx; $('#csPrev').style.color = lum(hx) > .55 ? '#000' : '#fff'; $('#csPrev').textContent = hx;
+  $('#csSV').style.background = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${CS.h},100%,50%))`;
+  $('#csSVk').style.left = CS.s * 100 + '%'; $('#csSVk').style.top = (1 - CS.v) * 100 + '%'; $('#csSVk').style.background = hx;
+  $('#csHk').style.left = CS.h / 360 * 100 + '%'; $('#csHk').style.background = `hsl(${CS.h},100%,50%)`;
+  if (!fromHex) $('#csHex').value = hx;
+  CS.onPick(hx, name);
+}
+const lum = h => { const [r, g, b] = hex2rgb(h); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+function closeColor() { if (CS) { const h = CS.hex; const i = CS_RECENT.indexOf(h); if (i >= 0) CS_RECENT.splice(i, 1); CS_RECENT.unshift(h); CS_RECENT.length = Math.min(CS_RECENT.length, 8); try { localStorage.setItem('rb_recent', JSON.stringify(CS_RECENT)); } catch {} } CS = null; const e = $('#cs'); if (e) e.remove(); }
+
 /* ---------- image helpers ---------- */
 function toDataUrl(file, max, png) {
   return new Promise((ok, no) => {
@@ -267,53 +376,89 @@ async function uploadFile(file, png) { const r = await api('POST', 'upload', { d
 function pickFiles(multiple) { return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = !!multiple; i.onchange = () => ok([...i.files]); i.click(); }); }
 
 /* ---------- products ---------- */
-const BLANK = { name: '', price: 0, oldPrice: 0, cost: 0, collection: '', badge: '', description: '', details: [], sizes: [], colors: [], images: [], stock: null, soldOut: false, active: true, featured: false, sort: 0, layout: 'slider' };
+const BLANK = { name: '', price: 0, oldPrice: 0, cost: 0, collection: '', badge: '', description: '', details: [], sizes: [], colors: [], images: [], imgColor: {}, colorPhotos: 'inherit', sizeGuide: '', stock: null, soldOut: false, active: true, featured: false, sort: 0, layout: 'slider' };
 function products() {
   if (E) return productForm();
   return `<div class="row"><h2 style="flex:1">Products (${D.products.length})</h2><button class="btn pri fix" data-act="newProduct">+ New product</button></div>
   ${D.products.map(p => `<div class="card row" style="flex-wrap:nowrap"><div class="pimg fix">${p.images[0] ? `<img class="pimg" src="${esc(p.images[0])}" alt="">` : '?'}</div>
     <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${p.active ? '' : '<span class="tag no">hidden</span>'} ${p.soldOut || p.stock === 0 ? '<span class="tag s-returned">sold out</span>' : ''} ${p.featured ? '<span class="tag">featured</span>' : ''}
-      <div>${money(p.price)}${p.oldPrice > p.price ? ` <s style="color:var(--muted)">${money(p.oldPrice)}</s>` : ''} · stock ${p.stock == null ? '∞' : p.stock}</div></div>
-    <div class="fix" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="editProduct" data-id="${esc(p.id)}">Edit</button><a class="btn sm" target="_blank" rel="noopener" href="/p/${esc(p.id)}">View</a><button class="btn sm del" data-act="delProduct" data-id="${esc(p.id)}">Delete</button></div></div>`).join('')}`;
+      <div>${money(p.price)}${p.oldPrice > p.price ? ` <s style="color:var(--muted)">${money(p.oldPrice)}</s>` : ''} · stock ${p.stock == null ? '∞' : p.stock} · ${p.images.length} photos</div></div>
+    <div class="fix" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="editProduct" data-id="${esc(p.id)}">Edit</button><button class="btn sm" data-act="dupProduct" data-id="${esc(p.id)}">Duplicate</button><a class="btn sm" target="_blank" rel="noopener" href="/p/${esc(p.id)}">View</a><button class="btn sm del" data-act="delProduct" data-id="${esc(p.id)}">Delete</button></div></div>`).join('')}`;
 }
+const CP_OPTS = [['inherit', 'Use the store setting (Design tab)'], ['off', 'Off for this product'], ['strict', 'Only the selected colour’s photos'], ['mix', 'Mix: all photos, jump to the selected colour']];
 function productForm() {
   const p = E.p, isNew = E.isNew;
   return `<div class="row"><h2 style="flex:1">${isNew ? 'New product' : 'Edit product'}</h2><button class="btn sm fix" data-act="cancelEdit">← Back</button></div>
-  <div class="card">
+  <details class="sec" open><summary>Basics</summary><div class="in">
     <label class="l" for="p_name">Name</label><input id="p_name" value="${esc(p.name)}">
     ${isNew ? `<label class="l" for="p_slug">Link name (optional, a-z 0-9 -)</label><input id="p_slug" placeholder="e.g. black-jacket">` : `<label class="l">Ad link for this product</label><div class="url">${esc(location.origin)}/p/${esc(E.id)}</div>`}
-    <div class="row"><div><label class="l" for="p_price">Price (${esc(cur())})</label><input id="p_price" type="number" min="0" value="${p.price}"></div>
-      <div><label class="l" for="p_old">Old price (shows crossed out)</label><input id="p_old" type="number" min="0" value="${p.oldPrice || ''}"></div>
-      <div><label class="l" for="p_cost">Your cost (private)</label><input id="p_cost" type="number" min="0" value="${p.cost || ''}"></div></div>
     <label class="l" for="p_desc">Description</label><textarea id="p_desc">${esc(p.description)}</textarea>
     <label class="l" for="p_det">Details — one bullet per line</label><textarea id="p_det">${esc((p.details || []).join('\n'))}</textarea>
-    <div class="row"><div><label class="l" for="p_sizes">Sizes (comma separated, empty = none)</label><input id="p_sizes" value="${esc((p.sizes || []).join(', '))}" placeholder="S, M, L, XL"></div>
+  </div></details>
+  <details class="sec" open><summary>Price &amp; stock</summary><div class="in">
+    <div class="row"><div><label class="l" for="p_price">Price (${esc(cur())})</label><input id="p_price" type="number" min="0" value="${p.price}"></div>
+      <div><label class="l" for="p_old">Old price (crossed out)</label><input id="p_old" type="number" min="0" value="${p.oldPrice || ''}"></div>
+      <div><label class="l" for="p_cost">Your cost (private)</label><input id="p_cost" type="number" min="0" value="${p.cost || ''}"></div>
       <div><label class="l" for="p_stock">Stock (empty = unlimited)</label><input id="p_stock" type="number" min="0" value="${p.stock == null ? '' : p.stock}"></div></div>
-    <label class="l">Colors</label>
-    <div id="colorRows">${(p.colors || []).map(c => `<div class="crow"><input type="text" class="cn" placeholder="Color name" value="${esc(c.name)}"><input type="color" class="cx swatch" value="${esc(c.hex)}"><button class="btn sm del fix" data-act="rmColor" data-i="${(p.colors || []).indexOf(c)}">✕</button></div>`).join('')}</div>
-    <button class="btn sm" data-act="addColor">+ Add color</button>
-    <label class="l">Photos (first one is the main photo)</label>
-    <div class="thumbs">${p.images.map((u, i) => `<div class="th"><img src="${esc(u)}" alt=""><div class="ct"><button data-act="imgMove" data-i="${i}" data-d="-1" aria-label="Move earlier">←</button><button data-act="imgDel" data-i="${i}" aria-label="Remove">✕</button><button data-act="imgMove" data-i="${i}" data-d="1" aria-label="Move later">→</button></div></div>`).join('')}
-      ${p.images.length ? '' : [0, 1, 2].map(() => '<div class="th"><div class="im">?</div></div>').join('')}</div>
-    <button class="btn sm" data-act="addImages">+ Upload photos</button> <span class="hint">Until you add photos, customers see “?” placeholders.</span>
+  </div></details>
+  <details class="sec" open><summary>Colours</summary><div class="in">
+    <p class="hint">Tap a colour name to add it, or “+ Custom colour”. Customers choose a colour and see its photos (see “Photos”).</p>
+    <div class="named" id="quickColors">${NAMED.slice(0, 16).map(([en, arb, hx]) => `<button type="button" data-act="quickColor" data-hex="${hx}" data-name="${esc(D.settings.dir === 'rtl' ? arb : en)}"><i style="background:${hx}"></i>${esc(D.settings.dir === 'rtl' ? arb : en)}</button>`).join('')}</div>
+    <div id="colorRows" style="margin-top:10px"></div>
+    <button class="btn sm" data-act="addColor">+ Custom colour</button>
+  </div></details>
+  <details class="sec" open><summary>Photos</summary><div class="in">
+    <p class="hint">First photo = main photo (shown on the home page). Use the buttons under each photo: ← → move · ★ make main · ⟳ replace with another file · ✕ remove. On a computer you can also drag photos. “?” placeholders show until you add photos.</p>
+    <div id="photoBox"></div>
+    <div class="row"><button class="btn sm fix" data-act="addImages">+ Upload photos</button></div>
+    <label class="l" for="p_cp">When a customer picks a colour…</label>
+    <select id="p_cp">${CP_OPTS.map(([k, n]) => `<option value="${k}" ${p.colorPhotos === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <p class="hint">Tag each photo with its colour (selector under the photo). Untagged photos show for every colour. The store-wide default is in Design → Product page.</p>
+    <label class="l" for="p_layout">Photo layout</label><select id="p_layout"><option value="slider" ${p.layout !== 'stack' ? 'selected' : ''}>Slider + thumbnails</option><option value="stack" ${p.layout === 'stack' ? 'selected' : ''}>Long page (stacked)</option></select>
+  </div></details>
+  <details class="sec"><summary>Sizes &amp; size guide</summary><div class="in">
+    <label class="l" for="p_sizes">Sizes (comma separated, empty = none)</label><input id="p_sizes" value="${esc((p.sizes || []).join(', '))}" placeholder="S, M, L, XL">
+    <label class="l" for="p_sg">Size guide text (shows a “Size guide” link; empty = hidden)</label><textarea id="p_sg" placeholder="S: chest 96 cm&#10;M: chest 102 cm">${esc(p.sizeGuide || '')}</textarea>
+  </div></details>
+  <details class="sec"><summary>Display</summary><div class="in">
     <div class="row"><div><label class="l" for="p_coll">Collection</label><select id="p_coll"><option value="">— none —</option>${D.collections.map(c => `<option value="${esc(c.id)}" ${p.collection === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
       <div><label class="l" for="p_badge">Badge text (optional)</label><input id="p_badge" value="${esc(p.badge)}" placeholder="New / Best seller"></div>
-      <div><label class="l" for="p_layout">Photo layout</label><select id="p_layout"><option value="slider" ${p.layout !== 'stack' ? 'selected' : ''}>Slider + thumbnails</option><option value="stack" ${p.layout === 'stack' ? 'selected' : ''}>Long page (stacked)</option></select></div>
       <div><label class="l" for="p_sort">Order (lower = first)</label><input id="p_sort" type="number" value="${p.sort || 0}"></div></div>
     <label class="chk"><input type="checkbox" id="p_active" ${p.active ? 'checked' : ''}> Visible in store</label>
     <label class="chk"><input type="checkbox" id="p_feat" ${p.featured ? 'checked' : ''}> Featured</label>
     <label class="chk"><input type="checkbox" id="p_sold" ${p.soldOut ? 'checked' : ''}> Mark as sold out</label>
-    <div class="row" style="margin-top:10px"><button class="btn pri fix" data-act="saveProduct">Save product</button></div>
-  </div>`;
+  </div></details>
+  <div class="savebar"><button class="btn sm" data-act="cancelEdit">Cancel</button><button class="btn pri" data-act="saveProduct">Save product</button></div><div class="pad-b"></div>`;
+}
+AFTER.products = () => { if (E) { drawColors(); drawPhotos(); } };
+function colorRowHtml(c, i) {
+  const n = Object.values(E.p.imgColor || {}).filter(x => x === c.name).length;
+  return `<div class="crow" data-i="${i}">${colorField('pc' + i, c.hex, { named: true })}<input type="text" class="cn" placeholder="Colour name" value="${esc(c.name)}" data-prev="${esc(c.name)}"><span class="hint fix" title="photos tagged">${n} 📷</span><button class="btn sm del fix" data-act="rmColor" data-i="${i}" aria-label="Remove colour">✕</button></div>`;
+}
+function drawColors() { const b = $('#colorRows'); if (b) b.innerHTML = E.p.colors.map(colorRowHtml).join('') || '<p class="hint">No colours — the product has a single colour.</p>'; }
+function syncColors() { const rows = $$('#colorRows .crow'); if (rows.length || !E.p.colors.length) E.p.colors = rows.map(r => ({ name: $('.cn', r).value.trim(), hex: normHex($('.cfi', r).value) || '#000000' })); }
+function drawPhotos() {
+  const b = $('#photoBox'); if (!b) return;
+  const p = E.p, u = D.settings.ui, names = p.colors.map(c => c.name).filter(Boolean), hexOf = n => (p.colors.find(c => c.name === n) || {}).hex;
+  if (!p.images.length) { b.innerHTML = `<div class="pgrid">${[0, 1, 2].map(() => `<div class="pc"><div class="pim" style="aspect-ratio:${u.prodRatio.replace(':', '/')};display:flex;align-items:center;justify-content:center;font:700 54px system-ui;color:#8d847b">?</div></div>`).join('')}</div>`; return; }
+  b.innerHTML = `<div class="pgrid">${p.images.map((url, i) => { const c = p.imgColor[url] || ''; return `<div class="pc" draggable="true" data-pi="${i}">
+    <div class="pim" style="aspect-ratio:${u.prodRatio.replace(':', '/')}"><img src="${esc(url)}" alt="" style="object-fit:${u.prodFit}" draggable="false">${i === 0 ? '<span class="tg">Main</span>' : ''}${c && hexOf(c) ? `<span class="dot" style="background:${esc(hexOf(c))}" title="${esc(c)}"></span>` : ''}</div>
+    <div class="pb"><button type="button" data-act="imgMove" data-i="${i}" data-d="-1" aria-label="Move earlier">←</button><button type="button" data-act="imgMove" data-i="${i}" data-d="1" aria-label="Move later">→</button><button type="button" data-act="imgMain" data-i="${i}" aria-label="Make main photo">★</button><button type="button" data-act="imgReplace" data-i="${i}" aria-label="Replace photo">⟳</button><button type="button" data-act="imgDel" data-i="${i}" aria-label="Remove photo">✕</button></div>
+    ${names.length ? `<select data-chg="imgColor" data-i="${i}" aria-label="Photo colour"><option value="">No colour (shows for all)</option>${names.map(n => `<option ${c === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>`;
+}
+/* renaming a colour keeps its photo tags */
+function renameColorTag(inp) {
+  const prev = inp.dataset.prev || '', now = inp.value.trim();
+  if (prev !== now) { const m = E.p.imgColor; for (const k of Object.keys(m)) if (m[k] === prev) { if (now) m[k] = now; else delete m[k]; } inp.dataset.prev = now; }
+  syncColors(); drawPhotos(); $$('#colorRows .crow').forEach((r, i) => { const h = $('.hint', r); if (h) h.textContent = Object.values(E.p.imgColor).filter(x => x === ($('.cn', r).value.trim())).length + ' 📷'; });
 }
 function collectProduct() {
-  const p = E.p;
+  const p = E.p; syncColors();
   Object.assign(p, {
     name: val('p_name'), price: num(val('p_price')) || 0, oldPrice: num(val('p_old')) || 0, cost: num(val('p_cost')) || 0, description: val('p_desc'),
-    details: val('p_det').split('\n').map(s => s.trim()).filter(Boolean), sizes: val('p_sizes').split(',').map(s => s.trim()).filter(Boolean),
+    details: val('p_det').split('\n').map(s => s.trim()).filter(Boolean), sizes: val('p_sizes').split(',').map(s => s.trim()).filter(Boolean), sizeGuide: val('p_sg'),
     stock: val('p_stock') === '' ? null : +val('p_stock'), collection: val('p_coll'), badge: val('p_badge'), layout: val('p_layout'), sort: num(val('p_sort')) || 0,
-    active: val('p_active'), featured: val('p_feat'), soldOut: val('p_sold'),
-    colors: $$('.crow').map(r => ({ name: $('.cn', r).value, hex: $('.cx', r).value }))
+    active: val('p_active'), featured: val('p_feat'), soldOut: val('p_sold'), colorPhotos: val('p_cp')
   });
   if (E.isNew) E.slug = val('p_slug');
 }
@@ -338,34 +483,95 @@ function pages() {
 function syncPages() { DR.p = $$('.pg').map((r, i) => ({ ...DR.p[i], title: $('.ptitle', r).value, content: $('.pbody', r).value, active: $('.pact', r).checked })); }
 
 /* ---------- design ---------- */
+const RL = { '1:1': '1:1 square', '4:5': '4:5 portrait', '3:4': '3:4 portrait', '2:3': '2:3 tall', '4:3': '4:3', '3:2': '3:2', '16:9': '16:9 wide', '2:1': '2:1 wide', '21:9': '21:9 cinema', '3:1': '3:1 strip' };
+const OL = { cover: 'Fill (crop edges)', contain: 'Fit whole photo', top: 'Top', center: 'Middle', bottom: 'Bottom', start: 'Start side', end: 'End side', border: 'Thin border', shadow: 'Soft shadow', flat: 'Flat (no box)', split: 'Logo at start, cart at end', surface: 'Light surface', accent: 'Main colour', bg: 'Same as background', compact: 'Compact', normal: 'Normal', airy: 'Airy', rounded: 'Rounded (uses corner roundness)', pill: 'Pill', square: 'Square', solid: 'Filled', outline: 'Outline', off: 'Off', strict: 'Only the selected colour’s photos', mix: 'Mix: all photos, jump to the selected colour', full: 'Full width', '960': 'Narrow (960)', '1100': 'Standard (1100)', '1280': 'Wide (1280)', '1440': 'Extra wide (1440)' };
+const OVR = { headerStyle: { center: 'Logo centered, cart at end' }, heroAlign: { center: 'Centered' }, cardAlign: { center: 'Centered' }, colsM: {} };
+const FONT_OPTS = [['plex', 'IBM Plex Arabic'], ['cairo', 'Cairo'], ['tajawal', 'Tajawal'], ['almarai', 'Almarai'], ['noto', 'Noto Sans Arabic'], ['readex', 'Readex Pro'], ['changa', 'Changa'], ['amiri', 'Amiri (serif)'], ['inter', 'Inter (Latin only)'], ['poppins', 'Poppins (Latin only)']];
+const HEAD_OPTS = [['kufi', 'Reem Kufi'], ['lalezar', 'Lalezar (bold Arabic)'], ['cairo', 'Cairo'], ['tajawal', 'Tajawal'], ['almarai', 'Almarai'], ['amiri', 'Amiri (serif)'], ['changa', 'Changa'], ['bebas', 'Bebas Neue (Latin caps)'], ['oswald', 'Oswald (Latin)'], ['playfair', 'Playfair Display (Latin serif)'], ['poppins', 'Poppins (Latin)']];
+let OPEN = { prev: true, theme: true }, PV = { dev: 'phone', page: 'home' };
+const selH = (id, label, opts, v, attr = '') => `<label class="l" for="${id}">${label}</label><select id="${id}" ${attr}>${opts.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+function uf(key, label, hint) {
+  const d = D.uiSchema[key], v = D.settings.ui[key], id = 'ui_' + key, h = hint ? `<div class="hint">${hint}</div>` : '';
+  if (d.t === 'enum') return selH(id, label, d.v.map(k => [k, (OVR[key] && OVR[key][k]) || RL[k] || OL[k] || k]), v, `data-ui="${key}"`) + h;
+  if (d.t === 'int') return `<label class="l" for="${id}">${label}: <b id="${id}_v">${v}</b></label><input type="range" id="${id}" data-ui="${key}" min="${d.min}" max="${d.max}" value="${v}">${h}`;
+  if (d.t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}" data-ui="${key}" ${v ? 'checked' : ''}> ${label}</label>${h}`;
+  return `<label class="l">${label}</label>${colorField(id, v, { clear: true, ui: key })}${h}`;
+}
+const sec = (k, title, inner) => `<details class="sec" data-k="${k}" ${OPEN[k] ? 'open' : ''}><summary>${title}</summary><div class="in">${inner}</div></details>`;
 function design() {
-  const s = D.settings, h = s.hero;
+  const s = D.settings, h = s.hero, t = s.trust;
   DR.logo = DR.logo ?? s.logo; DR.hero = DR.hero ?? h.image;
-  const fonts = [['plex', 'IBM Plex Arabic'], ['cairo', 'Cairo'], ['tajawal', 'Tajawal'], ['almarai', 'Almarai']];
-  return `<h2>Design</h2>
-  <div class="card"><h3 style="margin-top:0">Brand</h3>
-    <div class="row"><div><label class="l" for="d_name">Store name</label><input id="d_name" value="${esc(s.storeName)}"></div><div><label class="l" for="d_cur">Currency label</label><input id="d_cur" value="${esc(s.currency)}"></div></div>
-    <label class="l">Logo (optional — replaces the name in the header)</label>
-    <div class="row"><div class="th fix">${DR.logo ? `<img src="${esc(DR.logo)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upLogo">Upload logo</button>${DR.logo ? '<button class="btn sm del fix" data-act="rmLogo">Remove</button>' : ''}</div>
-    <label class="l" for="d_tag">Tagline</label><input id="d_tag" value="${esc(s.tagline)}">
-    <label class="l" for="d_ann">Announcement bar (top of every page, empty = hidden)</label><input id="d_ann" value="${esc(s.announcement)}">
-    <label class="l" for="d_home">Title above the products on the home page</label><input id="d_home" value="${esc(s.homeTitle)}"></div>
-  <div class="card"><h3 style="margin-top:0">Look</h3>
-    <div class="row"><div><label class="l" for="d_acc">Main color</label><input type="color" id="d_acc" value="${esc(s.accent)}"></div><div><label class="l" for="d_bg">Background</label><input type="color" id="d_bg" value="${esc(s.bg)}"></div><div><label class="l" for="d_ink">Text color</label><input type="color" id="d_ink" value="${esc(s.ink)}"></div></div>
-    <div class="row"><div><label class="l" for="d_font">Text font</label><select id="d_font">${fonts.map(([k, n]) => `<option value="${k}" ${s.font === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div><label class="l" for="d_hfont">Title font</label><select id="d_hfont">${[['kufi', 'Reem Kufi']].concat(fonts.slice(1)).map(([k, n]) => `<option value="${k}" ${s.headFont === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div><label class="l" for="d_dir">Direction</label><select id="d_dir"><option value="rtl" ${s.dir === 'rtl' ? 'selected' : ''}>Right-to-left (Arabic)</option><option value="ltr" ${s.dir === 'ltr' ? 'selected' : ''}>Left-to-right</option></select></div></div>
-    <div class="row"><div><label class="l" for="d_rad">Corner roundness (0–24)</label><input type="number" id="d_rad" min="0" max="24" value="${s.radius}"></div><div><label class="l" for="d_cols">Products per row on desktop (2–4)</label><input type="number" id="d_cols" min="2" max="4" value="${s.cols}"></div></div>
-    <label class="chk"><input type="checkbox" id="d_showcol" ${s.showCollections ? 'checked' : ''}> Show collection filter on the home page</label></div>
-  <div class="card"><h3 style="margin-top:0">Home banner</h3>
-    <label class="chk"><input type="checkbox" id="h_on" ${h.enabled ? 'checked' : ''}> Show banner</label>
-    <div class="row"><div class="th fix" style="width:160px">${DR.hero ? `<img src="${esc(DR.hero)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upHero">Upload banner photo</button>${DR.hero ? '<button class="btn sm del fix" data-act="rmHero">Remove</button>' : ''}</div>
-    <label class="l" for="h_t">Headline</label><input id="h_t" value="${esc(h.title)}">
-    <label class="l" for="h_s">Sub-headline</label><input id="h_s" value="${esc(h.subtitle)}">
-    <div class="row"><div><label class="l" for="h_b">Button text (empty = no button)</label><input id="h_b" value="${esc(h.button)}"></div><div><label class="l" for="h_l">Button link</label><input id="h_l" value="${esc(h.link)}" placeholder="#products or /p/jacket"></div></div></div>
-  <div class="card"><h3 style="margin-top:0">Wording</h3><p class="hint">Every sentence customers see. Leave empty to use the default.</p>
-    ${Object.keys(D.textDefaults).map(k => `<label class="l" for="t_${k}">${k}</label><input class="tx" id="t_${k}" data-k="${k}" value="${esc(s.texts[k] || '')}" placeholder="${esc(D.textDefaults[k])}">`).join('')}</div>
-  <button class="btn pri" data-act="saveDesign">Save design</button>`;
+  const items = [...t.items]; while (items.length < 4) items.push({ icon: '', text: '' });
+  return `<h2>Design</h2><p class="hint" style="margin-bottom:10px">Change anything, then tap <b>Save design</b> (bottom). The preview refreshes after saving.</p>
+  ${sec('prev', '👁 Preview', `<div class="row"><select id="pvDev" class="fix" style="width:auto"><option value="phone" ${PV.dev === 'phone' ? 'selected' : ''}>Phone</option><option value="desk" ${PV.dev === 'desk' ? 'selected' : ''}>Computer</option></select>
+      <select id="pvPage" class="fix" style="width:auto"><option value="home" ${PV.page === 'home' ? 'selected' : ''}>Home page</option><option value="product" ${PV.page === 'product' ? 'selected' : ''}>Product page</option><option value="cart" ${PV.page === 'cart' ? 'selected' : ''}>Cart</option></select><button class="btn sm fix" data-act="pvReload">↻ Refresh</button></div>
+      <div class="prevbox"><iframe id="pvFrame" title="preview"></iframe></div>`)}
+  ${sec('theme', '🎨 Colours &amp; theme', `<h3 style="margin-top:0">Ready-made themes (tap one)</h3><div class="presets">${PRESETS.map((p, i) => `<button type="button" class="preset" data-act="preset" data-i="${i}"><span class="d"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></span>${esc(p[0])}</button>`).join('')}</div>
+      <div class="row"><div><label class="l">Main colour (buttons, prices)</label>${colorField('d_acc', s.accent)}</div><div><label class="l">Background</label>${colorField('d_bg', s.bg)}</div><div><label class="l">Text colour</label>${colorField('d_ink', s.ink)}</div></div>
+      <div class="row"><div>${uf('announceBg', 'Announcement bar colour', 'Empty = main colour')}</div><div>${uf('announceInk', 'Announcement text colour', 'Empty = automatic')}</div></div>
+      ${uf('headerBg', 'Header colour')}`)}
+  ${sec('brand', '🏷 Brand', `<div class="row"><div><label class="l" for="d_name">Store name</label><input id="d_name" value="${esc(s.storeName)}"></div><div><label class="l" for="d_cur">Currency label</label><input id="d_cur" value="${esc(s.currency)}"></div></div>
+      <label class="l">Logo (replaces the name in the header)</label>
+      <div class="row"><div class="th fix">${DR.logo ? `<img src="${esc(DR.logo)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upLogo">${DR.logo ? 'Replace logo' : 'Upload logo'}</button>${DR.logo ? '<button class="btn sm del fix" data-act="rmLogo">Remove</button>' : ''}</div>
+      ${uf('logoHeight', 'Logo height')}
+      <label class="l" for="d_tag">Tagline (under the banner)</label><input id="d_tag" value="${esc(s.tagline)}">
+      <label class="l" for="d_ann">Announcement bar text (empty = hidden)</label><input id="d_ann" value="${esc(s.announcement)}">`)}
+  ${sec('layout', '📐 Layout, header &amp; buttons', `${uf('headerStyle', 'Header layout')}${uf('headerSticky', 'Keep the header visible while scrolling')}
+      ${uf('maxWidth', 'Page width on computers')}${uf('density', 'Spacing')}${uf('fontScale', 'Text size (%)')}
+      <div class="row"><div><label class="l" for="d_rad">Corner roundness: <b id="d_rad_v">${s.radius}</b></label><input type="range" id="d_rad" min="0" max="24" value="${s.radius}"></div>
+      <div>${selH('d_dir', 'Direction', [['rtl', 'Right-to-left (Arabic)'], ['ltr', 'Left-to-right']], s.dir)}</div></div>
+      ${uf('btnShape', 'Button shape')}${uf('btnStyle', 'Button style')}`)}
+  ${sec('hero', '🖼 Home banner', `<label class="chk"><input type="checkbox" id="h_on" ${h.enabled ? 'checked' : ''}> Show banner</label>
+      <div class="row"><div class="th fix" style="width:170px">${DR.hero ? `<img src="${esc(DR.hero)}" alt="">` : '<div class="im">?</div>'}</div><button class="btn sm fix" data-act="upHero">${DR.hero ? 'Replace banner photo' : 'Upload banner photo'}</button>${DR.hero ? '<button class="btn sm del fix" data-act="rmHero">Remove</button>' : ''}</div>
+      <label class="l" for="h_t">Headline</label><input id="h_t" value="${esc(h.title)}"><label class="l" for="h_s">Sub-headline</label><input id="h_s" value="${esc(h.subtitle)}">
+      <div class="row"><div><label class="l" for="h_b">Button text (empty = none)</label><input id="h_b" value="${esc(h.button)}"></div><div><label class="l" for="h_l">Button link</label><input id="h_l" value="${esc(h.link)}" placeholder="#products or /p/jacket"></div></div>
+      <div class="row"><div>${uf('heroRatioM', 'Shape on phones')}</div><div>${uf('heroRatioD', 'Shape on computers')}</div></div>
+      <div class="row"><div>${uf('heroFit', 'Photo fit')}</div><div>${uf('heroPos', 'Keep this part visible (when cropped)')}</div></div>
+      ${uf('heroOverlay', 'Dark overlay behind the text (%)')}${uf('heroAlign', 'Text position')}${uf('heroBoxed', 'Boxed banner with rounded corners (not edge-to-edge)')}`)}
+  ${sec('cards', '🛍 Product list', `<label class="l" for="d_cols">Products per row on computers: <b id="d_cols_v">${s.cols}</b></label><input type="range" id="d_cols" min="2" max="5" value="${s.cols}">
+      ${uf('colsM', 'Products per row on phones')}
+      <div class="row"><div>${uf('cardRatio', 'Photo shape')}</div><div>${uf('cardFit', 'Photo fit')}</div></div>
+      ${uf('cardStyle', 'Card style')}${uf('cardAlign', 'Name &amp; price alignment')}
+      <label class="l" for="d_home">Title above the products</label><input id="d_home" value="${esc(s.homeTitle)}">
+      <label class="chk"><input type="checkbox" id="d_showcol" ${s.showCollections ? 'checked' : ''}> Show collection filter buttons</label>${uf('showSearch', 'Show search &amp; sort bar')}`)}
+  ${sec('page', '👕 Product page', `<div class="row"><div>${uf('prodRatio', 'Photo shape')}</div><div>${uf('prodFit', 'Photo fit')}</div></div>
+      ${uf('colorPhotos', 'When a customer picks a colour', 'Tag photos with their colour in each product. Each product can override this. Switch it Off any time.')}
+      ${uf('showStickyBar', 'Sticky “Buy now” bar on phones')}${uf('showRelated', 'Show “Other products”')}${uf('showShare', 'Show share button')}${uf('showWa', 'Floating WhatsApp button (needs a WhatsApp number in Settings)')}
+      <label class="l" for="d_note">Delivery / returns note under the buttons (empty = hidden)</label><input id="d_note" value="${esc(s.deliveryNote)}" placeholder="🚚 Delivery in 2–5 days · Pay on delivery">`)}
+  ${sec('trust', '✅ Trust badges', `<label class="chk"><input type="checkbox" id="t_on" ${t.enabled ? 'checked' : ''}> Show badges on the home &amp; product pages</label>
+      ${items.slice(0, 4).map((i, n) => `<div class="row tr" style="margin-bottom:6px"><input class="ti fix" style="width:70px;text-align:center" maxlength="4" placeholder="🚚" value="${esc(i.icon)}" aria-label="Icon ${n + 1}"><input class="tt" placeholder="Text" value="${esc(i.text)}" aria-label="Text ${n + 1}"></div>`).join('')}
+      <p class="hint">Tip: paste any emoji as the icon. Empty text = badge removed.</p>`)}
+  ${sec('fonts', '🔤 Fonts', `${selH('d_font', 'Text font', FONT_OPTS, s.font)}${selH('d_hfont', 'Title font', HEAD_OPTS, s.headFont)}<p class="hint">Latin-only fonts (Inter, Poppins, Bebas, Oswald, Playfair) show Arabic text in a standard font.</p>`)}
+  ${sec('texts', '✏️ Wording', `<p class="hint">Every sentence customers see. Leave empty to use the default.</p>${Object.keys(D.textDefaults).map(k => `<label class="l" for="t_${k}">${k}</label><input class="tx" id="t_${k}" data-k="${k}" value="${esc(s.texts[k] || '')}" placeholder="${esc(D.textDefaults[k])}">`).join('')}`)}
+  <div class="savebar"><button class="btn pri" data-act="saveDesign" style="min-width:200px">Save design</button></div><div class="pad-b"></div>`;
+}
+AFTER.design = () => setPreview();
+function previewUrl() {
+  if (PV.page === 'cart') return '/cart';
+  if (PV.page === 'product') { const p = D.products.find(x => x.active) || D.products[0]; return p ? '/p/' + p.id : '/'; }
+  return '/';
+}
+function setPreview() {
+  const f = $('#pvFrame'); if (!f) return;
+  f.style.width = PV.dev === 'phone' ? '390px' : '100%'; f.style.height = PV.dev === 'phone' ? '680px' : '560px';
+  f.src = previewUrl() + (previewUrl().includes('?') ? '&' : '?') + 'pv=' + Date.now();
+}
+function readDesign() {
+  const ui = {};
+  $$('[data-ui]').forEach(el => { const k = el.dataset.ui, d = D.uiSchema[k]; ui[k] = d.t === 'bool' ? el.checked : d.t === 'int' ? +el.value : d.t === 'color' ? normHex(el.value) : el.value; });
+  const texts = {}; $$('.tx').forEach(i => { if (i.value.trim()) texts[i.dataset.k] = i.value.trim(); });
+  const items = $$('.tr').map(r => ({ icon: $('.ti', r).value.trim(), text: $('.tt', r).value.trim() })).filter(i => i.text);
+  return {
+    storeName: val('d_name'), currency: val('d_cur'), logo: DR.logo ?? D.settings.logo, tagline: val('d_tag'), announcement: val('d_ann'), homeTitle: val('d_home'), deliveryNote: val('d_note'),
+    accent: normHex(val('d_acc')) || D.settings.accent, bg: normHex(val('d_bg')) || D.settings.bg, ink: normHex(val('d_ink')) || D.settings.ink,
+    font: val('d_font'), headFont: val('d_hfont'), dir: val('d_dir'), radius: +val('d_rad'), cols: +val('d_cols'), showCollections: val('d_showcol'),
+    hero: { enabled: val('h_on'), image: DR.hero ?? D.settings.hero.image, title: val('h_t'), subtitle: val('h_s'), button: val('h_b'), link: val('h_l') },
+    trust: { enabled: val('t_on'), items }, texts, ui
+  };
+}
+function stashDesign() { /* keep unsaved edits when the tab redraws (after a photo upload) */
+  const b = readDesign(), s = D.settings;
+  Object.assign(s, b, { hero: { ...s.hero, ...b.hero }, ui: { ...s.ui, ...b.ui }, trust: b.trust }); s.texts = b.texts;
 }
 
 /* ---------- shipping ---------- */
@@ -423,16 +629,22 @@ const ACT = {
   /* products */
   newProduct: () => { E = { isNew: true, p: JSON.parse(JSON.stringify(BLANK)), slug: '' }; render(); },
   editProduct: el => { const p = D.products.find(x => x.id === el.dataset.id); E = { isNew: false, id: p.id, p: JSON.parse(JSON.stringify(p)) }; render(); window.scrollTo(0, 0); },
+  dupProduct: el => run(async () => { const p = D.products.find(x => x.id === el.dataset.id); await api('POST', 'products', { ...p, name: p.name + ' (copy)', slug: '', active: false }); await load(); render(); }, 'Duplicated (hidden until you make it visible)'),
   cancelEdit: () => { E = null; render(); },
   delProduct: el => { if (!confirm('Delete this product permanently?')) return; run(async () => { await api('DELETE', 'products/' + el.dataset.id); await load(); render(); }, 'Deleted'); },
-  addColor: () => { collectProduct(); E.p.colors.push({ name: '', hex: '#000000' }); render(); },
-  rmColor: el => { collectProduct(); E.p.colors.splice(+el.dataset.i, 1); render(); },
-  imgDel: el => { collectProduct(); E.p.images.splice(+el.dataset.i, 1); render(); },
-  imgMove: el => { collectProduct(); const a = E.p.images, i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; render(); },
+  addColor: () => { syncColors(); E.p.colors.push({ name: '', hex: '#000000' }); drawColors(); },
+  quickColor: el => { syncColors(); if (E.p.colors.some(c => c.name === el.dataset.name)) return toast('Already added'); E.p.colors.push({ name: el.dataset.name, hex: el.dataset.hex }); drawColors(); drawPhotos(); },
+  rmColor: el => { syncColors(); const c = E.p.colors[+el.dataset.i]; E.p.colors.splice(+el.dataset.i, 1); if (c) for (const k of Object.keys(E.p.imgColor)) if (E.p.imgColor[k] === c.name) delete E.p.imgColor[k]; drawColors(); drawPhotos(); },
+  imgDel: el => { const a = E.p.images, u = a[+el.dataset.i]; a.splice(+el.dataset.i, 1); delete E.p.imgColor[u]; drawPhotos(); },
+  imgMove: el => { const a = E.p.images, i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawPhotos(); },
+  imgMain: el => { const a = E.p.images, i = +el.dataset.i; if (i > 0) a.unshift(a.splice(i, 1)[0]); drawPhotos(); },
+  imgReplace: el => run(async () => {
+    const [f] = await pickFiles(false); if (!f) return; toast('Uploading…'); const i = +el.dataset.i, old = E.p.images[i], url = await uploadFile(f);
+    E.p.images[i] = url; if (E.p.imgColor[old]) { E.p.imgColor[url] = E.p.imgColor[old]; delete E.p.imgColor[old]; } drawPhotos(); toast('Photo replaced — remember to save the product');
+  }),
   addImages: () => run(async () => {
-    const files = await pickFiles(true); if (!files.length) return; collectProduct(); toast('Uploading…');
-    for (const f of files) { if (E.p.images.length >= 12) break; E.p.images.push(await uploadFile(f)); }
-    render();
+    const files = await pickFiles(true); if (!files.length) return; let n = 0;
+    for (const f of files) { if (E.p.images.length >= 20) { toast('Maximum 20 photos', true); break; } toast('Uploading ' + (++n) + '/' + files.length + '…'); E.p.images.push(await uploadFile(f)); drawPhotos(); }
   }),
   saveProduct: el => run(async () => {
     collectProduct(); el.disabled = true;
@@ -440,8 +652,22 @@ const ACT = {
       const body = { ...E.p, slug: E.slug };
       if (E.isNew) await api('POST', 'products', body); else await api('PUT', 'products/' + E.id, body);
     } finally { el.disabled = false; }
-    await load(); E = null; render();
+    await load(); E = null; render(); window.scrollTo(0, 0);
   }, 'Product saved'),
+  /* colour picker */
+  pickColor: el => {
+    const inp = document.getElementById(el.dataset.for);
+    openColor(inp.value || '#8a2b2b', (hex, name) => {
+      inp.value = hex; el.style.background = hex; el.classList.remove('empty'); inp.classList.remove('bad');
+      const row = el.closest('.crow'); if (row && name) { const n = $('.cn', row); if (n.value !== name) { n.value = name; renameColorTag(n); } }
+      else if (row) syncColors();
+    }, { title: el.closest('.crow') ? 'Product colour' : 'Choose a colour', named: el.dataset.named === '1' });
+  },
+  clearColor: el => { const inp = document.getElementById(el.dataset.for); inp.value = ''; const b = inp.parentElement.querySelector('.cfb'); b.classList.add('empty'); b.style.background = '#fff'; },
+  csClose: () => closeColor(),
+  csSw: el => { const [r, g, b] = hex2rgb(el.dataset.hex); [CS.h, CS.s, CS.v] = rgb2hsv(r, g, b); csApply(); },
+  csNamed: el => { const [r, g, b] = hex2rgb(el.dataset.hex); [CS.h, CS.s, CS.v] = rgb2hsv(r, g, b); csApply(false, el.dataset.name); },
+  preset: el => { const p = PRESETS[+el.dataset.i]; [['d_acc', p[1]], ['d_bg', p[2]], ['d_ink', p[3]]].forEach(([id, c]) => { const i = document.getElementById(id); i.value = c; const b = i.parentElement.querySelector('.cfb'); b.style.background = c; b.classList.remove('empty'); }); toast('Theme applied — tap Save design'); },
   /* collections */
   addCol: () => { syncCols(); DR.c.push({ name: '', active: true }); render(); },
   rmCol: el => { syncCols(); DR.c.splice(+el.dataset.i, 1); render(); },
@@ -456,18 +682,14 @@ const ACT = {
     await api('PUT', 'pages', { pages: DR.p }); await load(); DR = {}; render();
   }, 'Saved'),
   /* design */
-  upLogo: () => run(async () => { const [f] = await pickFiles(); if (!f) return; collectDesignTexts(); DR.logo = await uploadFile(f, true); render(); }),
-  rmLogo: () => { collectDesignTexts(); DR.logo = ''; render(); },
-  upHero: () => run(async () => { const [f] = await pickFiles(); if (!f) return; collectDesignTexts(); DR.hero = await uploadFile(f); render(); }),
-  rmHero: () => { collectDesignTexts(); DR.hero = ''; render(); },
-  saveDesign: () => run(async () => {
-    const texts = {}; $$('.tx').forEach(i => { if (i.value.trim()) texts[i.dataset.k] = i.value.trim(); });
-    await saveSettings({
-      storeName: val('d_name'), currency: val('d_cur'), logo: DR.logo, tagline: val('d_tag'), announcement: val('d_ann'), homeTitle: val('d_home'),
-      accent: val('d_acc'), bg: val('d_bg'), ink: val('d_ink'), font: val('d_font'), headFont: val('d_hfont'), dir: val('d_dir'), radius: val('d_rad'), cols: val('d_cols'), showCollections: val('d_showcol'),
-      hero: { enabled: val('h_on'), image: DR.hero, title: val('h_t'), subtitle: val('h_s'), button: val('h_b'), link: val('h_l') }, texts
-    }, 'Design saved');
-    DR = {}; render();
+  upLogo: () => run(async () => { const [f] = await pickFiles(); if (!f) return; stashDesign(); toast('Uploading…'); DR.logo = await uploadFile(f, true); render(); }),
+  rmLogo: () => { stashDesign(); DR.logo = ''; render(); },
+  upHero: () => run(async () => { const [f] = await pickFiles(); if (!f) return; stashDesign(); toast('Uploading…'); DR.hero = await uploadFile(f); render(); }),
+  rmHero: () => { stashDesign(); DR.hero = ''; render(); },
+  pvReload: () => setPreview(),
+  saveDesign: el => run(async () => {
+    el.disabled = true; try { await saveSettings(readDesign(), 'Design saved'); } finally { el.disabled = false; }
+    DR = {}; const y = scrollY; render(); window.scrollTo(0, y);
   }),
   /* shipping */
   saveShipping: () => run(async () => {
@@ -484,13 +706,6 @@ const ACT = {
     metaPixel: val('x_px'), tiktokPixel: val('x_tp'), seoTitle: val('x_st'), seoDesc: val('x_sd')
   }, 'Settings saved'))
 };
-function collectDesignTexts() { /* keep typed-but-unsaved text when the page re-renders after an upload */
-  const s = D.settings, g = id => val(id);
-  Object.assign(s, { storeName: g('d_name'), currency: g('d_cur'), tagline: g('d_tag'), announcement: g('d_ann'), homeTitle: g('d_home'), accent: g('d_acc'), bg: g('d_bg'), ink: g('d_ink'), font: g('d_font'), headFont: g('d_hfont'), dir: g('d_dir'), radius: +g('d_rad'), cols: +g('d_cols'), showCollections: g('d_showcol') });
-  s.hero = { ...s.hero, enabled: g('h_on'), title: g('h_t'), subtitle: g('h_s'), button: g('h_b'), link: g('h_l') };
-  s.texts = {}; $$('.tx').forEach(i => { if (i.value.trim()) s.texts[i.dataset.k] = i.value.trim(); });
-}
-
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el, e); });
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-chg]'); if (!el) return;
@@ -499,6 +714,29 @@ document.addEventListener('change', e => {
   if (k === 'visKind') { visF.kind = el.value; render(); }
   if (k === 'ordStatusSet') run(async () => { const o = await api('PATCH', 'orders/' + el.dataset.id, { status: el.value }); Object.assign(D.orders.find(x => x.id === o.id), o); render(); }, 'Status updated');
 });
+
+
+/* colour inputs, photo tags, ranges, preview selectors, drag & drop */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches && t.matches('input[type=range]')) { const o = document.getElementById(t.id + '_v'); if (o) o.textContent = t.value; }
+  if (t.classList && t.classList.contains('cn')) t.dataset.auto = '0';
+  if (t.classList && t.classList.contains('cfi')) { const n = normHex(t.value); t.classList.toggle('bad', !!t.value && !n); if (n) { const b = t.parentElement.querySelector('.cfb'); b.style.background = n; b.classList.remove('empty'); } }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.classList && t.classList.contains('cfi')) { const n = normHex(t.value); if (n) { t.value = n; t.classList.remove('bad'); } if (t.closest('.crow')) { syncColors(); drawPhotos(); } }
+  if (t.classList && t.classList.contains('cn')) renameColorTag(t);
+  if (t.dataset && t.dataset.chg === 'imgColor') { const u = E.p.images[+t.dataset.i]; if (t.value) E.p.imgColor[u] = t.value; else delete E.p.imgColor[u]; syncColors(); drawColors(); drawPhotos(); }
+  if (t.id === 'pvDev') { PV.dev = t.value; setPreview(); }
+  if (t.id === 'pvPage') { PV.page = t.value; setPreview(); }
+});
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.sec') && d.dataset.k) OPEN[d.dataset.k] = d.open; }, true);
+let DRAG = -1;
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.pc[data-pi]'); if (c) { DRAG = +c.dataset.pi; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'p'); } catch {} } });
+document.addEventListener('dragover', e => { const c = e.target.closest && e.target.closest('.pc[data-pi]'); if (c && DRAG >= 0) { e.preventDefault(); $$('.pc.over').forEach(x => x.classList.remove('over')); c.classList.add('over'); } });
+document.addEventListener('drop', e => { const c = e.target.closest && e.target.closest('.pc[data-pi]'); if (c && DRAG >= 0) { e.preventDefault(); const to = +c.dataset.pi, a = E.p.images; if (to !== DRAG) a.splice(to, 0, a.splice(DRAG, 1)[0]); DRAG = -1; drawPhotos(); } });
+document.addEventListener('dragend', () => { DRAG = -1; $$('.pc.over').forEach(x => x.classList.remove('over')); });
 
 /* new-order alerts + live count */
 setInterval(async () => {

@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--META-->
 <style>
-.cw{max-width:620px;margin:0 auto;padding:18px 14px 40px}
+.cw{max-width:620px;margin:0 auto;padding:18px var(--pad) 40px}
 .cw h1{font:600 26px var(--head);margin-bottom:12px}
 .line{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:10px}
-.line .im{width:72px;aspect-ratio:4/5;border-radius:calc(var(--r) - 3px);overflow:hidden;background:var(--ph1);container-type:inline-size}
-.line .im img{width:100%;height:100%;object-fit:cover;display:block}
+.line .im{width:72px;aspect-ratio:var(--card-ar);border-radius:calc(var(--r) - 3px);overflow:hidden;background:var(--ph1);container-type:inline-size}
+.line .im img{width:100%;height:100%;object-fit:var(--card-fit);display:block}
 .line .im .q b{font-size:34px}
 .line h2{font-size:15px;font-weight:600;line-height:1.35}
 .line small{color:var(--muted);display:block}
-.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:#fff;margin-top:6px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:var(--field);margin-top:6px}
 .step button{width:32px;height:32px;border:0;background:none;font:600 18px var(--font);cursor:pointer;color:inherit}
 .step output{min-width:22px;text-align:center;font-weight:600}
 .line .rm{border:0;background:none;color:#a11;cursor:pointer;font:inherit;font-size:13px;padding:4px}
@@ -55,7 +55,7 @@
     }
     $('#list').innerHTML = a.map((x, i) => {
       const p = byId[x.productId], opts = [x.size, x.color].filter(Boolean).join(' · ');
-      return `<div class="line"><div class="im">${p.image ? `<img src="${esc(p.image)}" alt="">` : qMark()}</div>
+      return `<div class="line"><div class="im">${(p.colorImg && p.colorImg[x.color]) || p.image ? `<img src="${esc((p.colorImg && p.colorImg[x.color]) || p.image)}" alt="">` : qMark()}</div>
         <div><h2>${esc(p.name)}</h2>${opts ? `<small>${esc(opts)}</small>` : ''}<span class="now">${money(p.price)}</span>
           <div class="step"><button type="button" data-i="${i}" data-d="1" aria-label="+">+</button><output>${x.qty}</output><button type="button" data-i="${i}" data-d="-1" aria-label="-">−</button></div></div>
         <button class="rm" type="button" data-rm="${i}">${esc(T('remove'))}</button></div>`;

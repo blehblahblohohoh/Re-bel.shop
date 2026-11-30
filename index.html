@@ -5,16 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--META-->
 <style>
-.hero{position:relative;aspect-ratio:16/8;max-height:460px;min-height:220px;background:var(--ph1);overflow:hidden;container-type:inline-size}
-.hero img{width:100%;height:100%;object-fit:cover;display:block}
-.hero .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:20px;color:#fff;background:linear-gradient(0deg,#0008,#0002)}
-.hero.noimg .ov{color:var(--ink);background:none}
-.hero h1{font:600 clamp(26px,6vw,46px)/1.25 var(--head)}
-.hero p{font-size:clamp(15px,2.4vw,19px);max-width:560px}
-.hero .btn{width:auto;display:inline-block;padding:12px 28px;margin-top:6px}
-.main{max-width:1100px;margin:0 auto;padding:18px 14px 30px}
-.main h2.ttl{font:600 24px var(--head);margin-bottom:12px;text-align:center}
-.tag{text-align:center;color:var(--muted);padding:14px 18px 0}
+.tag{text-align:center;color:var(--muted);padding:14px var(--pad) 0}
+.main{padding-block:calc(var(--gap) + 6px) 34px}
+.main h2.ttl{font:600 1.6em var(--head);margin-bottom:12px;text-align:center}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tools input,.tools select{padding:10px 12px;font:inherit;color:inherit;background:var(--field);border:1.5px solid var(--line);border-radius:calc(var(--r) - 2px);min-width:0}
+.tools input{flex:2 1 180px}.tools select{flex:1 1 130px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 16px}
 .chips button{padding:7px 16px;border:1.5px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -25,8 +21,10 @@
 <div id="hdr"></div>
 <div id="heroBox"></div>
 <p class="tag" id="tag" hidden></p>
-<main class="main" id="products">
+<div id="trustBox"></div>
+<main class="wrap main" id="products">
   <h2 class="ttl" id="ttl" hidden></h2>
+  <div class="tools" id="tools" hidden></div>
   <div class="chips" id="chips" hidden></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -38,18 +36,22 @@
 (async () => {
   const data = await boot();
   const { collections, products } = data;
-  const h = ST.hero;
-  if (h.enabled) {
-    const link = h.link || '#products';
-    $('#heroBox').innerHTML = `<section class="hero ${h.image ? '' : 'noimg'}">${h.image ? `<img src="${esc(h.image)}" alt="">` : qMark()}
-      ${(h.title || h.subtitle || h.button) ? `<div class="ov">${h.title ? `<h1>${esc(h.title)}</h1>` : ''}${h.subtitle ? `<p>${esc(h.subtitle)}</p>` : ''}${h.button ? `<a class="btn" href="${esc(link)}">${esc(h.button)}</a>` : ''}</div>` : ''}</section>`;
-  }
+  $('#heroBox').innerHTML = heroHtml();
+  $('#trustBox').innerHTML = trustHtml();
   if (ST.tagline) { $('#tag').textContent = ST.tagline; $('#tag').hidden = false; }
   if (ST.homeTitle) { $('#ttl').textContent = ST.homeTitle; $('#ttl').hidden = false; }
-  let cur = '';
+  let cur = '', q = '', sort = '';
   function draw() {
-    const list = products.filter(p => !cur || p.collection === cur);
+    let list = products.filter(p => (!cur || p.collection === cur) && (!q || p.name.toLowerCase().includes(q)));
+    if (sort === 'lo') list = [...list].sort((a, b) => a.price - b.price);
+    if (sort === 'hi') list = [...list].sort((a, b) => b.price - a.price);
     $('#grid').innerHTML = list.length ? list.map(cardHtml).join('') : `<p class="empty">${esc(T('noProducts'))}</p>`;
+  }
+  if (ST.ui.showSearch && products.length > 1) {
+    const t = $('#tools'); t.hidden = false;
+    t.innerHTML = `<input type="search" id="sq" placeholder="🔍" aria-label="search"><select id="ss" aria-label="sort"><option value="">—</option><option value="lo">↑ ${esc(T('itemPrice'))}</option><option value="hi">↓ ${esc(T('itemPrice'))}</option></select>`;
+    $('#sq').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+    $('#ss').onchange = e => { sort = e.target.value; draw(); };
   }
   if (ST.showCollections && collections.length) {
     const used = collections.filter(c => products.some(p => p.collection === c.id));

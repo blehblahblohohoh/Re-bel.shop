@@ -34,8 +34,41 @@ const TEXTS = {
   soldOut: 'نفدت الكمية', received: 'تم استلام طلبك ✔', receivedNote: 'سنتصل بك قريباً لتأكيد الطلب. الدفع عند الاستلام.', orderNo: 'رقم الطلب',
   cart: 'السلة', cartEmpty: 'السلة فارغة', remove: 'حذف', continueShopping: 'متابعة التسوق', all: 'الكل', noProducts: 'لا توجد منتجات بعد',
   whatsapp: 'تواصل معنا عبر واتساب', photoHere: 'ضع صورتك هنا', added: 'أضيف إلى السلة', related: 'منتجات أخرى',
-  notFound: 'الصفحة غير موجودة', backToStore: 'العودة للمتجر', badgeOff: 'خصم', pickSize: 'الرجاء اختيار المقاس', pickColor: 'الرجاء اختيار اللون', onlyLeft: 'متبقي {n} فقط'
+  notFound: 'الصفحة غير موجودة', backToStore: 'العودة للمتجر', badgeOff: 'خصم', pickSize: 'الرجاء اختيار المقاس', pickColor: 'الرجاء اختيار اللون', onlyLeft: 'متبقي {n} فقط', sizeGuide: 'دليل المقاسات'
 };
+/* every look-and-feel option the owner can change in Admin > Design (validated on save) */
+const FONT_KEYS = ['plex', 'cairo', 'tajawal', 'almarai', 'noto', 'readex', 'changa', 'amiri', 'inter', 'poppins', 'kufi', 'lalezar', 'bebas', 'oswald', 'playfair'];
+const R_ALL = ['1:1', '4:5', '3:4', '2:3', '4:3', '3:2', '16:9', '2:1', '21:9', '3:1'];
+const UI = {
+  colorPhotos: { t: 'enum', v: ['off', 'strict', 'mix'], d: 'mix' },
+  heroRatioM: { t: 'enum', v: R_ALL, d: '4:3' }, heroRatioD: { t: 'enum', v: R_ALL, d: '3:1' },
+  heroFit: { t: 'enum', v: ['cover', 'contain'], d: 'cover' }, heroPos: { t: 'enum', v: ['top', 'center', 'bottom'], d: 'center' },
+  heroOverlay: { t: 'int', min: 0, max: 80, d: 30 }, heroAlign: { t: 'enum', v: ['start', 'center', 'end'], d: 'center' }, heroBoxed: { t: 'bool', d: false },
+  cardRatio: { t: 'enum', v: R_ALL, d: '4:5' }, cardFit: { t: 'enum', v: ['cover', 'contain'], d: 'cover' },
+  cardStyle: { t: 'enum', v: ['border', 'shadow', 'flat'], d: 'border' }, cardAlign: { t: 'enum', v: ['start', 'center'], d: 'start' },
+  colsM: { t: 'int', min: 1, max: 2, d: 2 },
+  prodRatio: { t: 'enum', v: R_ALL, d: '4:5' }, prodFit: { t: 'enum', v: ['cover', 'contain'], d: 'cover' },
+  headerStyle: { t: 'enum', v: ['split', 'center'], d: 'split' }, headerSticky: { t: 'bool', d: true },
+  logoHeight: { t: 'int', min: 18, max: 90, d: 34 }, headerBg: { t: 'enum', v: ['surface', 'accent', 'bg'], d: 'surface' },
+  maxWidth: { t: 'enum', v: ['960', '1100', '1280', '1440', 'full'], d: '1100' },
+  density: { t: 'enum', v: ['compact', 'normal', 'airy'], d: 'normal' }, fontScale: { t: 'int', min: 85, max: 125, d: 100 },
+  btnShape: { t: 'enum', v: ['rounded', 'pill', 'square'], d: 'rounded' }, btnStyle: { t: 'enum', v: ['solid', 'outline'], d: 'solid' },
+  announceBg: { t: 'color', d: '' }, announceInk: { t: 'color', d: '' },
+  showSearch: { t: 'bool', d: false }, showWa: { t: 'bool', d: true }, showRelated: { t: 'bool', d: true }, showStickyBar: { t: 'bool', d: true }, showShare: { t: 'bool', d: true }
+};
+const uiDefaults = () => Object.fromEntries(Object.entries(UI).map(([k, d]) => [k, d.d]));
+function cleanUi(b, old) {
+  const o = { ...uiDefaults(), ...old };
+  for (const [k, d] of Object.entries(UI)) {
+    if (!(k in b)) continue; const v = b[k];
+    if (d.t === 'enum') o[k] = d.v.includes(String(v)) ? String(v) : d.d;
+    else if (d.t === 'int') o[k] = int(v, d.min, d.max);
+    else if (d.t === 'bool') o[k] = !!v;
+    else if (d.t === 'color') o[k] = /^#[0-9a-f]{6}$/i.test(v) ? v : '';
+  }
+  return o;
+}
+const TRUST_DEFAULT = { enabled: false, items: [{ icon: '🚚', text: 'توصيل لكل الولايات' }, { icon: '💵', text: 'الدفع عند الاستلام' }, { icon: '✅', text: 'جودة مضمونة' }] };
 const T = k => (db.settings.texts && db.settings.texts[k]) || TEXTS[k];
 
 function defaults() {
@@ -44,6 +77,7 @@ function defaults() {
       storeName: 're-bel', logo: '', tagline: '', announcement: '', currency: 'دج',
       accent: '#8a2b2b', bg: '#e6e4df', ink: '#2b1f19', radius: 10, font: 'plex', headFont: 'kufi', dir: 'rtl', cols: 3,
       hero: { enabled: true, image: '', title: '', subtitle: '', button: '', link: '#products' },
+      ui: uiDefaults(), trust: TRUST_DEFAULT, deliveryNote: '',
       showCollections: true, homeTitle: '',
       whatsapp: '', phone: '', instagram: '', facebook: '', tiktok: '', footer: '',
       homeFee: 800, deskFee: 500, deskEnabled: true, wilayaFees: {}, freeOver: 0, blocked: [],
@@ -55,7 +89,7 @@ function defaults() {
       id: 'jacket', name: 'جاكيت جلد', price: 12000, oldPrice: 15000, cost: 0, collection: '', badge: '',
       description: 'جاكيت جلد أنيق بتصميم عصري.',
       details: ['جلد عالي الجودة', 'بطانة داخلية دافئة', 'متوفر بعدة مقاسات'],
-      sizes: ['S', 'M', 'L', 'XL'], colors: [], images: [], stock: null, soldOut: false, active: true, featured: false, sort: 0, layout: 'slider', created: Date.now()
+      sizes: ['S', 'M', 'L', 'XL'], colors: [], images: [], imgColor: {}, colorPhotos: 'inherit', sizeGuide: '', stock: null, soldOut: false, active: true, featured: false, sort: 0, layout: 'slider', created: Date.now()
     }],
     orders: [], visitors: {}, nextOrder: 1001
   };
@@ -64,7 +98,8 @@ let db;
 try { db = JSON.parse(fs.readFileSync(DBF, 'utf8')); } catch { db = defaults(); }
 const d0 = defaults();
 for (const k in d0) if (!(k in db)) db[k] = d0[k];
-db.settings = { ...d0.settings, ...db.settings, hero: { ...d0.settings.hero, ...db.settings.hero } };
+db.settings = { ...d0.settings, ...db.settings, hero: { ...d0.settings.hero, ...db.settings.hero }, ui: cleanUi(db.settings.ui || {}, {}), trust: { ...TRUST_DEFAULT, ...(db.settings.trust || {}) } };
+db.settings.cols = Math.min(5, Math.max(2, +db.settings.cols || 3));
 /* upgrade data written by older versions */
 db.products = db.products.map(p => ({ ...d0.products[0], ...p, id: p.id, colors: p.colors || [], images: p.images || [], sizes: p.sizes || [], details: p.details || [], collection: p.collection || p.category || '' }));
 db.orders.forEach(o => {
@@ -132,10 +167,11 @@ function sourceOf(b, host) {
 
 const soldOut = p => p.soldOut || p.stock === 0;
 const publicSettings = () => { const { coupons, blocked, ...s } = db.settings; return { ...s, texts: { ...TEXTS, ...s.texts } }; };
-const productCard = p => ({ id: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice, collection: p.collection, image: p.images[0] || '', badge: p.badge, featured: p.featured, soldOut: soldOut(p) });
+const productCard = p => ({ id: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice, collection: p.collection, image: p.images[0] || '', colorImg: (() => { const o = {}; p.images.forEach(u => { const c = (p.imgColor || {})[u]; if (c && !(c in o)) o[c] = u; }); return o; })(), badge: p.badge, featured: p.featured, soldOut: soldOut(p) });
 const sortedActive = () => db.products.filter(x => x.active).sort((a, b) => (a.sort - b.sort) || (b.created - a.created));
 
 function cleanProduct(b, old = {}) {
+  const images = [...new Set((Array.isArray(b.images) ? b.images : []).filter(u => upl(u)))].slice(0, 20);
   const colors = (Array.isArray(b.colors) ? b.colors : []).map(c => ({ name: str(c && c.name, 30), hex: hex(c && c.hex, '#000000') })).filter(c => c.name).slice(0, 20);
   return {
     ...old,
@@ -147,7 +183,10 @@ function cleanProduct(b, old = {}) {
     details: (Array.isArray(b.details) ? b.details : []).map(x => str(x, 200)).filter(Boolean).slice(0, 30),
     sizes: (Array.isArray(b.sizes) ? b.sizes : []).map(x => str(x, 20)).filter(Boolean).slice(0, 30),
     colors,
-    images: (Array.isArray(b.images) ? b.images : []).filter(u => upl(u)).slice(0, 12),
+    images: images,
+    imgColor: Object.fromEntries(Object.entries(b.imgColor && typeof b.imgColor === 'object' ? b.imgColor : {}).filter(([u, c]) => images.includes(u) && colors.some(x => x.name === c))),
+    colorPhotos: ['inherit', 'off', 'strict', 'mix'].includes(b.colorPhotos) ? b.colorPhotos : 'inherit',
+    sizeGuide: str(b.sizeGuide, 2500),
     stock: b.stock === '' || b.stock == null ? null : int(b.stock),
     soldOut: !!b.soldOut, active: b.active !== false, featured: !!b.featured,
     sort: int(b.sort, -9999, 9999), layout: b.layout === 'stack' ? 'stack' : 'slider'
@@ -343,7 +382,7 @@ async function handle(req, res) {
 
     if (p === '/api/admin/data' && m === 'GET') {
       const visitors = Object.values(db.visitors).sort((a, c) => c.last - a.last).slice(0, 3000).map(({ base, ps, pid, ...v }) => v);
-      return send(res, 200, { orders: db.orders, visitors, products: db.products, collections: db.collections, pages: db.pages, settings: s, textDefaults: TEXTS });
+      return send(res, 200, { orders: db.orders, visitors, products: db.products, collections: db.collections, pages: db.pages, settings: s, textDefaults: TEXTS, uiSchema: UI });
     }
     if (p === '/api/admin/ping' && m === 'GET') {
       const now = Date.now();
@@ -377,14 +416,14 @@ async function handle(req, res) {
       }
     }
     if (p === '/api/admin/products' && m === 'POST') {
-      const b = await body(req, 20000);
+      const b = await body(req, 80000);
       let id = slug(b.slug) || rid(7); if (db.products.some(x => x.id === id)) id += '-' + rid(3);
       const x = cleanProduct(b, { id, created: Date.now() });
       db.products.push(x); save(true); return send(res, 200, x);
     }
     if ((mm = p.match(/^\/api\/admin\/products\/([\w-]+)$/))) {
       const i = db.products.findIndex(x => x.id === mm[1]); if (i < 0) return send(res, 404, {});
-      if (m === 'PUT') { const b = await body(req, 20000); db.products[i] = cleanProduct(b, db.products[i]); save(true); return send(res, 200, db.products[i]); }
+      if (m === 'PUT') { const b = await body(req, 80000); db.products[i] = cleanProduct(b, db.products[i]); save(true); return send(res, 200, db.products[i]); }
       if (m === 'DELETE') { db.products.splice(i, 1); save(true); return send(res, 200, { ok: 1 }); }
     }
     if (p === '/api/admin/collections' && m === 'PUT') {
@@ -411,9 +450,12 @@ async function handle(req, res) {
       if (has('bg')) s.bg = hex(b.bg, s.bg);
       if (has('ink')) s.ink = hex(b.ink, s.ink);
       if (has('radius')) s.radius = int(b.radius, 0, 24);
-      if (has('cols')) s.cols = int(b.cols, 2, 4);
-      if (has('font')) s.font = ['plex', 'cairo', 'tajawal', 'almarai'].includes(b.font) ? b.font : 'plex';
-      if (has('headFont')) s.headFont = ['kufi', 'cairo', 'tajawal', 'almarai'].includes(b.headFont) ? b.headFont : 'kufi';
+      if (has('cols')) s.cols = int(b.cols, 2, 5);
+      if (has('ui') && b.ui && typeof b.ui === 'object') s.ui = cleanUi(b.ui, s.ui);
+      if (has('deliveryNote')) s.deliveryNote = str(b.deliveryNote, 200);
+      if (has('trust') && b.trust) s.trust = { enabled: !!b.trust.enabled, items: (Array.isArray(b.trust.items) ? b.trust.items : []).map(i => ({ icon: str(i && i.icon, 4), text: str(i && i.text, 60) })).filter(i => i.text).slice(0, 4) };
+      if (has('font')) s.font = FONT_KEYS.includes(b.font) ? b.font : 'plex';
+      if (has('headFont')) s.headFont = FONT_KEYS.includes(b.headFont) ? b.headFont : 'kufi';
       if (has('dir')) s.dir = b.dir === 'ltr' ? 'ltr' : 'rtl';
       if (has('showCollections')) s.showCollections = !!b.showCollections;
       if (has('hero') && b.hero) s.hero = { enabled: !!b.hero.enabled, image: upl(b.hero.image), title: str(b.hero.title, 100), subtitle: str(b.hero.subtitle, 200), button: str(b.hero.button, 30), link: str(b.hero.link, 200) || '#products' };
